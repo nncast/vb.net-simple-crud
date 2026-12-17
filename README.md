@@ -1,7 +1,7 @@
 <h1 align="center">simpleCRUD</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.1-03658C?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-0.3.0-03658C?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/status-complete-1A7F37?style=flat-square" alt="status">
   <img src="https://img.shields.io/badge/VB.NET-Windows_Forms-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="VB.NET">
   <img src="https://img.shields.io/badge/.NET_Framework-4.8.1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET Framework">
@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <b>Download v0.2.1:</b>
-  <a href="https://github.com/nncast/vb.net-simple-crud/releases/download/v0.2.1/simpleCRUD-v0.2.1-Windows.zip">Windows (.zip)</a> ·
-  <a href="https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.2.1.zip">Source (.zip)</a> ·
+  <b>Download v0.3.0:</b>
+  <a href="https://github.com/nncast/vb.net-simple-crud/releases/download/v0.3.0/simpleCRUD-v0.3.0-Windows.zip">Windows (.zip)</a> ·
+  <a href="https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.3.0.zip">Source (.zip)</a> ·
   <a href="https://www.youtube.com/watch?v=6MIb-sQymHw">Preview Video</a> |
   <a href="https://github.com/nncast/vb.net-simple-crud/releases">All releases</a>
 </p>
@@ -20,7 +20,7 @@
 **simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using either a SQLite or a MySQL database. Out of the box there is no database server to install and nothing to configure: the app creates its own database file the first time it runs. One setting switches it to MySQL for anyone who wants a server. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
 It is intended as a learning resource or starter template for developers building Windows Forms applications with database integration.
 
-> **Current version: v0.2.1** — fewer clicks: Save just saves, and a notice that fades on its own replaces the "…successfully!" box. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
+> **Current version: v0.3.0** — no database setup: the app builds its own SQLite file on first run, or can use MySQL instead. The five tables now reference each other, and the forms were rebuilt on a flat layout that resizes. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
 
 <p align="center">
   <img src="assets/screenshots/classrooms.png" width="400" alt="Classrooms form"/>
@@ -159,14 +159,14 @@ No database server is required unless you choose MySQL.
 
 **Windows build (no Visual Studio needed)**
 
-1. Download [`simpleCRUD-v0.2.1-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.2.1/simpleCRUD-v0.2.1-Windows.zip) from the [v0.2.1 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.2.1) and extract it.
+1. Download [`simpleCRUD-v0.3.0-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.3.0/simpleCRUD-v0.3.0-Windows.zip) from the [v0.3.0 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.3.0) and extract it.
 2. Run `simpleCRUD.exe`.
 
 That is the whole setup. On the first run the app creates `dbstudent.db` next to the exe, with the tables and a couple of sample rows already in it. To keep the database somewhere else, such as a shared folder, open `simpleCRUD.exe.config` in Notepad and put a full path in the `SQLite` connection string's `Data Source`. To use a MySQL server instead, see [Choosing SQLite or MySQL](#choosing-sqlite-or-mysql).
 
 **From source**
 
-1. Clone the repository, or download the [source .zip](https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.2.1.zip).
+1. Clone the repository, or download the [source .zip](https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.3.0.zip).
    ```bash
    git clone https://github.com/nncast/vb.net-simple-crud.git
    ```
