@@ -10,6 +10,14 @@
         cmbcoursetype.DropDownStyle = ComboBoxStyle.DropDownList
 
         fill()
+        ' Course names are the longest values here, so that column takes
+        ' up whatever width the window gains.
+        Ui.FillWith(courseview, 1)
+
+        ' Keep a switched-off button's caption legible: Windows greys it out
+        ' whatever ForeColor says, and grey on the filled blue cannot be read.
+        Ui.TrackEnabled(btnnew, btnupdate, btndelete, btncancel, btnsave)
+
         btnnew.Enabled = True
         btnsave.Enabled = False
         pnlinput.Enabled = False
