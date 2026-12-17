@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+
+# The app's own database, created on first run next to the exe.
+# The schema that builds it is tracked, in database/dbstudent.sql.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Visual Studio user state
+*.suo
+*.user
+.vs/
