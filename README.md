@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/status-complete-1A7F37?style=flat-square" alt="status">
   <img src="https://img.shields.io/badge/VB.NET-Windows_Forms-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="VB.NET">
   <img src="https://img.shields.io/badge/.NET_Framework-4.8.1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET Framework">
-  <img src="https://img.shields.io/badge/MySQL-XAMPP-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/SQLite-no_setup-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <a href="https://github.com/nncast/vb.net-simple-crud/releases">All releases</a>
 </p>
 
-**simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using a MySQL database. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
+**simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using a SQLite database. There is no database server to install and nothing to configure: the app creates its own database file the first time it runs. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
 It is intended as a learning resource or starter template for developers building Windows Forms applications with database integration.
 
 > **Current version: v0.2.1** — fewer clicks: Save just saves, and a notice that fades on its own replaces the "…successfully!" box. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
@@ -54,21 +54,22 @@ Every form works the same way:
 | Language | Visual Basic .NET |
 | UI | Windows Forms |
 | Framework | .NET Framework 4.8.1 |
-| Database | MySQL / MariaDB (XAMPP or WAMP) |
-| Driver | MySql.Data (MySQL Connector/NET) |
+| Database | SQLite (one file, no server) |
+| Driver | System.Data.SQLite |
 | IDE | Visual Studio 2012 or later |
 
 ## Project structure
 
 ```
 database/
-  dbstudent.sql             Database schema + sample data
+  dbstudent.sql             Database schema + sample data (compiled into the exe)
 simpleCRUD/
   simpleCRUD.sln            Visual Studio solution
-  lib/MySql.Data.dll        MySQL Connector/NET used by the project
+  lib/System.Data.SQLite.dll  SQLite driver used by the project
+  lib/x86, lib/x64          Native SQLite engine, picked automatically at run time
   simpleCRUD/
-    App.config              Database connection string (StudentDb)
-    Conn.vb                 Shared DB module: opens the connection from App.config; parameterized GetQuery (SELECT) / SetQuery (INSERT/UPDATE/DELETE)
+    App.config              Database file location (StudentDb connection string)
+    Conn.vb                 Shared DB module: opens dbstudent.db, builds it on first run; parameterized GetQuery (SELECT) / SetQuery (INSERT/UPDATE/DELETE)
     Classrooms.vb           Classrooms CRUD form
     Courses.vb              Courses CRUD form
     Departments.vb          Departments CRUD form
@@ -81,7 +82,7 @@ simpleCRUD/
 
 ## Database
 
-Database name: `dbstudent` — five independent tables:
+The database is a single file, `dbstudent.db`, created next to `simpleCRUD.exe` the first time the app starts. Deleting that file resets the app to a fresh install; copying it is a backup. Five independent tables:
 
 | Table | Columns |
 | --- | --- |
@@ -91,7 +92,13 @@ Database name: `dbstudent` — five independent tables:
 | `instructors` | `instrid` (PK), `fname`, `lname`, `email` |
 | `schedules` | `schedid` (PK), `dayofweek`, `timeslot` |
 
-All primary keys are `AUTO_INCREMENT`.
+All primary keys are `INTEGER PRIMARY KEY AUTOINCREMENT`.
+
+The schema lives in `database/dbstudent.sql` and is compiled into the exe, so the app can build the database itself. You can also run it by hand if you want a database file built outside the app:
+
+```bash
+sqlite3 dbstudent.db < database/dbstudent.sql
+```
 
 ## Requirements
 
@@ -99,18 +106,18 @@ All primary keys are `AUTO_INCREMENT`.
 | --- | --- |
 | Visual Studio 2012 or later | [visualstudio.microsoft.com](https://visualstudio.microsoft.com/downloads/) |
 | .NET Framework 4.8.1 or later | [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net481) |
-| XAMPP or WAMP (for MySQL) | [XAMPP](https://www.apachefriends.org/index.html) · [WAMP](https://www.wampserver.com/en/) |
-| SQLYog or any MySQL client | [SQLYog](https://github.com/webyog/sqlyog-community/wiki/Downloads) |
-| MySQL .NET Connector (`MySql.Data.dll`) | Included in `lib/` (from [Connector/NET](https://dev.mysql.com/downloads/connector/net/)) |
+| SQLite driver (`System.Data.SQLite.dll`) | Included in `lib/` (from [system.data.sqlite.org](https://system.data.sqlite.org/)) |
+
+No database server is required.
 
 ## Setup and run instructions
 
 **Windows build (no Visual Studio needed)**
 
 1. Download [`simpleCRUD-v0.2.1-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.2.1/simpleCRUD-v0.2.1-Windows.zip) from the [v0.2.1 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.2.1) and extract it.
-2. Start MySQL (XAMPP, WAMP, or another server) and import `database/dbstudent.sql` from the extracted folder.
-3. If your MySQL server, port, user or password differ from `localhost:3306` / `root` / no password, open `simpleCRUD.exe.config` in Notepad and edit the `StudentDb` connection string.
-4. Run `simpleCRUD.exe`.
+2. Run `simpleCRUD.exe`.
+
+That is the whole setup. On the first run the app creates `dbstudent.db` next to the exe, with the tables and a couple of sample rows already in it. To keep the database somewhere else, such as a shared folder, open `simpleCRUD.exe.config` in Notepad and put a full path in the `StudentDb` connection string's `Data Source`.
 
 **From source**
 
@@ -118,21 +125,17 @@ All primary keys are `AUTO_INCREMENT`.
    ```bash
    git clone https://github.com/nncast/vb.net-simple-crud.git
    ```
-2. Start MySQL using XAMPP, WAMP, or another server stack.
-3. Import `database/dbstudent.sql` with SQLYog or another MySQL client, or from the CLI:
-   ```bash
-   mysql -u root -p < database/dbstudent.sql
-   ```
-4. Open `simpleCRUD/simpleCRUD.sln` in Visual Studio.
-5. If your MySQL settings differ from the defaults, edit the `StudentDb` connection string in `simpleCRUD/simpleCRUD/App.config`. `MySql.Data.dll` ships in the repository's `lib` folder, so nothing else needs to be installed for the reference.
-6. Build and run the project.
+2. Open `simpleCRUD/simpleCRUD.sln` in Visual Studio.
+3. Build and run the project. The driver ships in the repository's `lib` folder, so nothing has to be installed for the reference to resolve.
 
 The app opens the **Schedules** form by default, and there is no main menu linking the forms. To open another module, go to **Project → simpleCRUD Properties → Application → Startup form** and pick `Classrooms`, `Courses`, `Departments`, or `Instructors`.
 
 ## Troubleshooting
 
-- **`Unable to connect to any of the specified MySQL hosts`.** Make sure MySQL is running (e.g. started from the XAMPP Control Panel) and that the `StudentDb` connection string in `simpleCRUD.exe.config` (or `App.config` when building) matches your server.
+- **"Could not open the database".** The app could not create or open `dbstudent.db`. This usually means the folder it is running from is read-only, which happens when the exe is left inside the downloaded `.zip` or placed somewhere like `C:\Program Files`. Extract it to a normal folder, such as your Desktop or Documents, and run it from there.
+- **The app starts with empty lists after it worked before.** `dbstudent.db` holds all the data. If it was deleted or the exe was moved to another folder, the app makes a fresh database and starts over. Look for the old file in the previous folder.
+- **`Unable to load DLL 'SQLite.Interop.dll'`.** The `x86` and `x64` folders next to the exe are part of the program. Keep them when copying it somewhere else.
 
 ---
 
-*simpleCRUD · 2024 · VB.NET · Windows Forms · .NET Framework 4.8.1 · MySQL*
+*simpleCRUD · 2024 · VB.NET · Windows Forms · .NET Framework 4.8.1 · SQLite*
