@@ -33,19 +33,24 @@
         Lookup.WarnIfEmpty(cmbclassroom, "classrooms", "Classrooms")
     End Sub
 
+    ' The captions are joined here rather than in SQL: SQLite joins text with
+    ' || where MySQL reads || as "or", so the queries keep to plain columns
+    ' and the app runs the same SQL on either database.
     Private Sub fillLookups()
         Lookup.Fill(cmbcourse, "lookup_courses",
                     "SELECT courseid, coursename FROM courses ORDER BY coursename")
         Lookup.Fill(cmbinstructor, "lookup_instructors",
-                    "SELECT instrid, lname || ', ' || fname FROM instructors ORDER BY lname, fname")
+                    "SELECT instrid, lname, fname FROM instructors ORDER BY lname, fname", ", ")
         Lookup.Fill(cmbclassroom, "lookup_classrooms",
-                    "SELECT classid, bldgname || ' ' || roomnum FROM classrooms ORDER BY bldgname, roomnum")
+                    "SELECT classid, bldgname, roomnum FROM classrooms ORDER BY bldgname, roomnum", " ")
     End Sub
 
     Public Sub fill()
-        ' Joined so the list reads as names rather than id numbers.
-        GetQuery("SELECT s.schedid, c.coursename, i.lname || ', ' || i.fname AS instructor, " &
-                 "       r.bldgname || ' ' || r.roomnum AS room, s.dayofweek, s.timeslot " &
+        ' Joined so the list reads as names rather than id numbers. The names
+        ' are put together below rather than in the query, so the SQL stays
+        ' the same on SQLite and MySQL.
+        GetQuery("SELECT s.schedid, c.coursename, i.lname, i.fname, " &
+                 "       r.bldgname, r.roomnum, s.dayofweek, s.timeslot " &
                  "FROM schedules s " &
                  "JOIN courses c     ON c.courseid = s.courseid " &
                  "JOIN instructors i ON i.instrid  = s.instrid " &
@@ -54,13 +59,14 @@
 
         schedview.Items.Clear()
         For i = 0 To ds.Tables("schedules").Rows.Count - 1
-            schedview.Items.Add(ds.Tables("schedules").Rows(i).Item("schedid").ToString)
+            Dim row As DataRow = ds.Tables("schedules").Rows(i)
+            schedview.Items.Add(row.Item("schedid").ToString)
             With schedview.Items(i).SubItems
-                .Add(ds.Tables("schedules").Rows(i).Item("coursename").ToString)
-                .Add(ds.Tables("schedules").Rows(i).Item("instructor").ToString)
-                .Add(ds.Tables("schedules").Rows(i).Item("room").ToString)
-                .Add(ds.Tables("schedules").Rows(i).Item("dayofweek").ToString)
-                .Add(ds.Tables("schedules").Rows(i).Item("timeslot").ToString)
+                .Add(row.Item("coursename").ToString)
+                .Add(row.Item("lname").ToString & ", " & row.Item("fname").ToString)
+                .Add(row.Item("bldgname").ToString & " " & row.Item("roomnum").ToString)
+                .Add(row.Item("dayofweek").ToString)
+                .Add(row.Item("timeslot").ToString)
             End With
         Next
     End Sub

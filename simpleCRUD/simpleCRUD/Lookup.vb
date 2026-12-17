@@ -26,14 +26,21 @@ End Class
 
 Module Lookup
 
-    ' Fills a combo box from a query whose first column is the id and whose
-    ' second column is the text to show. Any previous contents are replaced.
-    Public Sub Fill(box As ComboBox, cacheName As String, query As String)
+    ' Fills a combo box from a query whose first column is the id. The columns
+    ' after it make up the text shown, joined by separator -- so a caption
+    ' like "Cruz, Ana" is built here from two plain columns rather than in the
+    ' query, where SQLite's || means "join text" and MySQL's || means "or".
+    ' Any previous contents are replaced.
+    Public Sub Fill(box As ComboBox, cacheName As String, query As String, Optional separator As String = " ")
         GetQuery(query, cacheName)
 
         box.Items.Clear()
         For Each row As DataRow In ds.Tables(cacheName).Rows
-            box.Items.Add(New LookupItem(CInt(row.Item(0)), row.Item(1).ToString()))
+            Dim parts As New List(Of String)
+            For column As Integer = 1 To row.Table.Columns.Count - 1
+                parts.Add(row.Item(column).ToString())
+            Next
+            box.Items.Add(New LookupItem(CInt(row.Item(0)), String.Join(separator, parts.ToArray())))
         Next
         box.SelectedIndex = -1
     End Sub
