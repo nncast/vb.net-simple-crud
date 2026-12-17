@@ -6,6 +6,7 @@
   <img src="https://img.shields.io/badge/VB.NET-Windows_Forms-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="VB.NET">
   <img src="https://img.shields.io/badge/.NET_Framework-4.8.1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET Framework">
   <img src="https://img.shields.io/badge/SQLite-no_setup-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/or_MySQL-optional-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL optional">
 </p>
 
 <p align="center">
@@ -16,7 +17,7 @@
   <a href="https://github.com/nncast/vb.net-simple-crud/releases">All releases</a>
 </p>
 
-**simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using a SQLite database. There is no database server to install and nothing to configure: the app creates its own database file the first time it runs. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
+**simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using either a SQLite or a MySQL database. Out of the box there is no database server to install and nothing to configure: the app creates its own database file the first time it runs. One setting switches it to MySQL for anyone who wants a server. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
 It is intended as a learning resource or starter template for developers building Windows Forms applications with database integration.
 
 > **Current version: v0.2.1** — fewer clicks: Save just saves, and a notice that fades on its own replaces the "…successfully!" box. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
@@ -54,22 +55,24 @@ Every form works the same way:
 | Language | Visual Basic .NET |
 | UI | Windows Forms |
 | Framework | .NET Framework 4.8.1 |
-| Database | SQLite (one file, no server) |
-| Driver | System.Data.SQLite |
+| Database | SQLite (one file, no server) by default, or MySQL / MariaDB |
+| Driver | System.Data.SQLite, MySql.Data |
 | IDE | Visual Studio 2012 or later |
 
 ## Project structure
 
 ```
 database/
-  dbstudent.sql             Database schema + sample data (compiled into the exe)
+  dbstudent.sqlite.sql      SQLite schema + sample data (compiled into the exe)
+  dbstudent.mysql.sql       The same schema for MySQL (compiled into the exe)
 simpleCRUD/
   simpleCRUD.sln            Visual Studio solution
   lib/System.Data.SQLite.dll  SQLite driver used by the project
+  lib/MySql.Data.dll        MySQL driver, used only when MySQL is chosen
   lib/x86, lib/x64          Native SQLite engine, picked automatically at run time
   simpleCRUD/
-    App.config              Database file location (StudentDb connection string)
-    Conn.vb                 Shared DB module: opens dbstudent.db, builds it on first run; parameterized GetQuery (SELECT) / SetQuery (INSERT/UPDATE/DELETE)
+    App.config              Which database to use, and the connection string for each
+    Conn.vb                 Shared DB module: opens whichever database is chosen and builds it on first run; parameterized GetQuery (SELECT) / SetQuery (INSERT/UPDATE/DELETE)
     Classrooms.vb           Classrooms CRUD form
     Courses.vb              Courses CRUD form
     Departments.vb          Departments CRUD form
@@ -82,22 +85,63 @@ simpleCRUD/
 
 ## Database
 
-The database is a single file, `dbstudent.db`, created next to `simpleCRUD.exe` the first time the app starts. Deleting that file resets the app to a fresh install; copying it is a backup. Five independent tables:
+### Choosing SQLite or MySQL
+
+The app runs on either. Open `simpleCRUD.exe.config` next to the program (or `App.config` when building) and change one word:
+
+```xml
+<add key="Database" value="SQLite"/>   <!-- the default -->
+<add key="Database" value="MySQL"/>
+```
+
+**SQLite** is the default and needs nothing installed. The whole database is a single file, `dbstudent.db`, created next to `simpleCRUD.exe` the first time the app starts. Deleting that file resets the app to a fresh install; copying it is a backup.
+
+**MySQL** (or MariaDB, such as the one in XAMPP) needs a server and an empty database to put the tables in:
+
+```sql
+CREATE DATABASE dbstudent CHARACTER SET utf8mb4;
+```
+
+Then point the `MySQL` connection string in the same file at it. The app creates its tables there the first time it starts; it does not create the database itself.
+
+### Tables
 
 | Table | Columns |
 | --- | --- |
-| `classrooms` | `classid` (PK), `bldgname`, `roomnum`, `capacity`, `equipment` |
-| `courses` | `courseid` (PK), `coursename`, `credits`, `coursetype` |
 | `departments` | `deptid` (PK), `deptname`, `depthead`, `phonenum`, `officelocation` |
-| `instructors` | `instrid` (PK), `fname`, `lname`, `email` |
-| `schedules` | `schedid` (PK), `dayofweek`, `timeslot` |
+| `classrooms` | `classid` (PK), `bldgname`, `roomnum`, `capacity`, `equipment` |
+| `courses` | `courseid` (PK), `deptid` → `departments`, `coursename`, `credits`, `coursetype` |
+| `instructors` | `instrid` (PK), `deptid` → `departments`, `fname`, `lname`, `email` |
+| `schedules` | `schedid` (PK), `courseid` → `courses`, `instrid` → `instructors`, `classid` → `classrooms`, `dayofweek`, `timeslot` |
 
-All primary keys are `INTEGER PRIMARY KEY AUTOINCREMENT`.
+```
+                departments
+               /           \
+         courses           instructors
+               \     |     /
+                schedules  --- classrooms
+```
 
-The schema lives in `database/dbstudent.sql` and is compiled into the exe, so the app can build the database itself. You can also run it by hand if you want a database file built outside the app:
+A course is run by one department and an instructor belongs to one department. A schedule ties the rest together: which course, taught by whom, in which room, when.
+
+Every foreign key is `ON DELETE RESTRICT`, so a department that still has courses or instructors cannot be deleted, and neither can a course, instructor or classroom still used by a schedule. The forms check first and say what is in the way. A room cannot be booked twice in one slot and an instructor cannot teach two classes at once.
+
+Because a department is required, a fresh install needs one department before a course or instructor can be added. The forms say so when they open.
+
+### Schema files
+
+One schema per dialect, both compiled into the exe so the app can build either database itself:
+
+| File | Used when |
+| --- | --- |
+| `database/dbstudent.sqlite.sql` | `Database` is `SQLite` |
+| `database/dbstudent.mysql.sql` | `Database` is `MySQL` |
+
+They describe the same tables and constraints. If you change one, change the other. You can also run them by hand:
 
 ```bash
-sqlite3 dbstudent.db < database/dbstudent.sql
+sqlite3 dbstudent.db < database/dbstudent.sqlite.sql
+mysql -u root -p dbstudent < database/dbstudent.mysql.sql
 ```
 
 ## Requirements
@@ -107,8 +151,9 @@ sqlite3 dbstudent.db < database/dbstudent.sql
 | Visual Studio 2012 or later | [visualstudio.microsoft.com](https://visualstudio.microsoft.com/downloads/) |
 | .NET Framework 4.8.1 or later | [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net481) |
 | SQLite driver (`System.Data.SQLite.dll`) | Included in `lib/` (from [system.data.sqlite.org](https://system.data.sqlite.org/)) |
+| MySQL driver (`MySql.Data.dll`) | Included in `lib/` (from [Connector/NET](https://dev.mysql.com/downloads/connector/net/)) |
 
-No database server is required.
+No database server is required unless you choose MySQL.
 
 ## Setup and run instructions
 
@@ -117,7 +162,7 @@ No database server is required.
 1. Download [`simpleCRUD-v0.2.1-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.2.1/simpleCRUD-v0.2.1-Windows.zip) from the [v0.2.1 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.2.1) and extract it.
 2. Run `simpleCRUD.exe`.
 
-That is the whole setup. On the first run the app creates `dbstudent.db` next to the exe, with the tables and a couple of sample rows already in it. To keep the database somewhere else, such as a shared folder, open `simpleCRUD.exe.config` in Notepad and put a full path in the `StudentDb` connection string's `Data Source`.
+That is the whole setup. On the first run the app creates `dbstudent.db` next to the exe, with the tables and a couple of sample rows already in it. To keep the database somewhere else, such as a shared folder, open `simpleCRUD.exe.config` in Notepad and put a full path in the `SQLite` connection string's `Data Source`. To use a MySQL server instead, see [Choosing SQLite or MySQL](#choosing-sqlite-or-mysql).
 
 **From source**
 
@@ -135,7 +180,9 @@ The app opens the **Schedules** form by default, and there is no main menu linki
 - **"Could not open the database".** The app could not create or open `dbstudent.db`. This usually means the folder it is running from is read-only, which happens when the exe is left inside the downloaded `.zip` or placed somewhere like `C:\Program Files`. Extract it to a normal folder, such as your Desktop or Documents, and run it from there.
 - **The app starts with empty lists after it worked before.** `dbstudent.db` holds all the data. If it was deleted or the exe was moved to another folder, the app makes a fresh database and starts over. Look for the old file in the previous folder.
 - **`Unable to load DLL 'SQLite.Interop.dll'`.** The `x86` and `x64` folders next to the exe are part of the program. Keep them when copying it somewhere else.
+- **"Could not open the MySQL database".** The server is not running, or the `MySQL` connection string does not match it. Start it (in XAMPP, from the Control Panel) and check the server, port, user and password. The database named in the connection string has to exist already; the app creates only the tables inside it. To go back to the built-in database, set `Database` to `SQLite`.
+- **"There are no departments yet".** Every course and instructor belongs to a department, so add one in the Departments form first.
 
 ---
 
-*simpleCRUD · 2024 · VB.NET · Windows Forms · .NET Framework 4.8.1 · SQLite*
+*simpleCRUD · 2024 · VB.NET · Windows Forms · .NET Framework 4.8.1 · SQLite or MySQL*
