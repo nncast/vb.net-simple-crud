@@ -9,8 +9,8 @@
         cmbbldgname.DropDownStyle = ComboBoxStyle.DropDownList
 
         fill()
-        ' The equipment list is the longest value here, so that column takes
-        ' up whatever width the window gains.
+        ' The equipment list is the longest value here, so that column takes up
+        ' whatever width the window gains.
         Ui.FillWith(classview, 4)
 
         ' Keep a switched-off button's caption legible: Windows greys it out
@@ -145,6 +145,8 @@
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a classroom to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
+        ElseIf Lookup.BlockDelete(cid, "classroom", "schedules|classid|scheduled class|scheduled classes") Then
+            ' A scheduled class meets in this room, so it has to stay.
         Else
             If MsgBox("Are you sure you want to delete this classroom?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
                 If SetQuery("DELETE FROM classrooms WHERE classid = @id", P("@id", cid)) Then

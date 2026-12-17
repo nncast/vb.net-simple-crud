@@ -31,6 +31,7 @@ Partial Class Instructors
         Me.fname = New System.Windows.Forms.ColumnHeader()
         Me.lname = New System.Windows.Forms.ColumnHeader()
         Me.email = New System.Windows.Forms.ColumnHeader()
+        Me.deptname = New System.Windows.Forms.ColumnHeader()
         Me.pnlinput = New System.Windows.Forms.Panel()
         Me.lbltxtfname = New System.Windows.Forms.Label()
         Me.txtfname = New System.Windows.Forms.TextBox()
@@ -38,6 +39,8 @@ Partial Class Instructors
         Me.txtlname = New System.Windows.Forms.TextBox()
         Me.lbltxtemail = New System.Windows.Forms.Label()
         Me.txtemail = New System.Windows.Forms.TextBox()
+        Me.lblcmbdept = New System.Windows.Forms.Label()
+        Me.cmbdept = New System.Windows.Forms.ComboBox()
         Me.lblidcaption = New System.Windows.Forms.Label()
         Me.txtinstrid = New System.Windows.Forms.Label()
         Me.btnnew = New System.Windows.Forms.Button()
@@ -96,7 +99,7 @@ Partial Class Instructors
         Me.insview.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.insview.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
         Me.insview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.insview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.instrid, Me.fname, Me.lname, Me.email})
+        Me.insview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.instrid, Me.fname, Me.lname, Me.email, Me.deptname})
         Me.insview.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.insview.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
         Me.insview.FullRowSelect = True
@@ -117,17 +120,22 @@ Partial Class Instructors
         'fname
         '
         Me.fname.Text = "First name"
-        Me.fname.Width = 160
+        Me.fname.Width = 110
         '
         'lname
         '
         Me.lname.Text = "Last name"
-        Me.lname.Width = 160
+        Me.lname.Width = 110
         '
         'email
         '
         Me.email.Text = "Email"
-        Me.email.Width = 240
+        Me.email.Width = 170
+        '
+        'deptname
+        '
+        Me.deptname.Text = "Department"
+        Me.deptname.Width = 136
         '
         'pnlinput
         '
@@ -140,6 +148,8 @@ Partial Class Instructors
         Me.pnlinput.Controls.Add(Me.txtlname)
         Me.pnlinput.Controls.Add(Me.lbltxtemail)
         Me.pnlinput.Controls.Add(Me.txtemail)
+        Me.pnlinput.Controls.Add(Me.lblcmbdept)
+        Me.pnlinput.Controls.Add(Me.cmbdept)
         Me.pnlinput.Controls.Add(Me.lblidcaption)
         Me.pnlinput.Controls.Add(Me.txtinstrid)
         Me.pnlinput.Location = New System.Drawing.Point(708, 92)
@@ -210,6 +220,29 @@ Partial Class Instructors
         Me.txtemail.Size = New System.Drawing.Size(328, 25)
         Me.txtemail.TabIndex = 4
         '
+        'lblcmbdept
+        '
+        Me.lblcmbdept.AutoSize = True
+        Me.lblcmbdept.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblcmbdept.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
+        Me.lblcmbdept.Location = New System.Drawing.Point(20, 206)
+        Me.lblcmbdept.Name = "lblcmbdept"
+        Me.lblcmbdept.TabIndex = 0
+        Me.lblcmbdept.Text = "Department"
+        '
+        'cmbdept
+        '
+        Me.cmbdept.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.cmbdept.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbdept.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cmbdept.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbdept.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
+        Me.cmbdept.FormattingEnabled = True
+        Me.cmbdept.Location = New System.Drawing.Point(20, 229)
+        Me.cmbdept.Name = "cmbdept"
+        Me.cmbdept.Size = New System.Drawing.Size(328, 25)
+        Me.cmbdept.TabIndex = 5
+        '
         'lblidcaption
         '
         Me.lblidcaption.AutoSize = True
@@ -235,9 +268,11 @@ Partial Class Instructors
         Me.txtfname.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtlname.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtemail.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.cmbdept.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lbltxtfname.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lbltxtlname.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lbltxtemail.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.lblcmbdept.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblidcaption.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.txtinstrid.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         '
@@ -359,6 +394,7 @@ Partial Class Instructors
     Friend WithEvents fname As System.Windows.Forms.ColumnHeader
     Friend WithEvents lname As System.Windows.Forms.ColumnHeader
     Friend WithEvents email As System.Windows.Forms.ColumnHeader
+    Friend WithEvents deptname As System.Windows.Forms.ColumnHeader
     Friend WithEvents pnlinput As System.Windows.Forms.Panel
     Friend WithEvents lbltxtfname As System.Windows.Forms.Label
     Friend WithEvents txtfname As System.Windows.Forms.TextBox
@@ -366,6 +402,8 @@ Partial Class Instructors
     Friend WithEvents txtlname As System.Windows.Forms.TextBox
     Friend WithEvents lbltxtemail As System.Windows.Forms.Label
     Friend WithEvents txtemail As System.Windows.Forms.TextBox
+    Friend WithEvents lblcmbdept As System.Windows.Forms.Label
+    Friend WithEvents cmbdept As System.Windows.Forms.ComboBox
     Friend WithEvents lblidcaption As System.Windows.Forms.Label
     Friend WithEvents txtinstrid As System.Windows.Forms.Label
     Friend WithEvents btnnew As System.Windows.Forms.Button
