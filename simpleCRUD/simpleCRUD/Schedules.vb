@@ -4,15 +4,18 @@
     Public updating As Boolean = False
     Private cid As Integer = Nothing
 
+    ' A schedule is the row that ties the other tables together: which course,
+    ' taught by which instructor, in which room, on which day and at what time.
+    ' The three combo boxes below hold LookupItem objects, so what gets saved
+    ' is the id of a real course, instructor and classroom.
 
     Private Sub Schedules_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Connect()
-        ' Only the listed choices are valid, so the box can't be typed into.
-        cmbdayofweek.DropDownStyle = ComboBoxStyle.DropDownList
+        fillLookups()
 
         fill()
-        ' The day column is the widest here, so it takes
-        ' up whatever width the window gains.
+        ' Course names are the longest values here, so that column takes up
+        ' whatever width the window gains.
         Ui.FillWith(schedview, 1)
 
         ' Keep a switched-off button's caption legible: Windows greys it out
@@ -22,14 +25,40 @@
         btnnew.Enabled = True
         btnsave.Enabled = False
         pnlinput.Enabled = False
+
+        ' A schedule cannot be made without all three, so say so now rather
+        ' than after the user has filled in the day and time.
+        If Lookup.WarnIfEmpty(cmbcourse, "courses", "Courses") Then Exit Sub
+        If Lookup.WarnIfEmpty(cmbinstructor, "instructors", "Instructors") Then Exit Sub
+        Lookup.WarnIfEmpty(cmbclassroom, "classrooms", "Classrooms")
+    End Sub
+
+    Private Sub fillLookups()
+        Lookup.Fill(cmbcourse, "lookup_courses",
+                    "SELECT courseid, coursename FROM courses ORDER BY coursename")
+        Lookup.Fill(cmbinstructor, "lookup_instructors",
+                    "SELECT instrid, lname || ', ' || fname FROM instructors ORDER BY lname, fname")
+        Lookup.Fill(cmbclassroom, "lookup_classrooms",
+                    "SELECT classid, bldgname || ' ' || roomnum FROM classrooms ORDER BY bldgname, roomnum")
     End Sub
 
     Public Sub fill()
-        GetQuery("SELECT * FROM schedules", "schedules")
+        ' Joined so the list reads as names rather than id numbers.
+        GetQuery("SELECT s.schedid, c.coursename, i.lname || ', ' || i.fname AS instructor, " &
+                 "       r.bldgname || ' ' || r.roomnum AS room, s.dayofweek, s.timeslot " &
+                 "FROM schedules s " &
+                 "JOIN courses c     ON c.courseid = s.courseid " &
+                 "JOIN instructors i ON i.instrid  = s.instrid " &
+                 "JOIN classrooms r  ON r.classid  = s.classid " &
+                 "ORDER BY s.schedid", "schedules")
+
         schedview.Items.Clear()
         For i = 0 To ds.Tables("schedules").Rows.Count - 1
             schedview.Items.Add(ds.Tables("schedules").Rows(i).Item("schedid").ToString)
             With schedview.Items(i).SubItems
+                .Add(ds.Tables("schedules").Rows(i).Item("coursename").ToString)
+                .Add(ds.Tables("schedules").Rows(i).Item("instructor").ToString)
+                .Add(ds.Tables("schedules").Rows(i).Item("room").ToString)
                 .Add(ds.Tables("schedules").Rows(i).Item("dayofweek").ToString)
                 .Add(ds.Tables("schedules").Rows(i).Item("timeslot").ToString)
             End With
@@ -54,9 +83,53 @@
 
     Public Sub clearfields()
         txtschedid.Text = Nothing
-        cmbdayofweek.Text = Nothing
+        cmbcourse.SelectedIndex = -1
+        cmbinstructor.SelectedIndex = -1
+        cmbclassroom.SelectedIndex = -1
+        cmbdayofweek.SelectedIndex = -1
         dtptimeslot.Value = DateTime.Now
     End Sub
+
+    Private Function validfields() As Boolean
+        If Not Lookup.AllChosen(cmbcourse, cmbinstructor, cmbclassroom) Then Return False
+
+        If cmbdayofweek.Text.Trim = "" Then
+            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
+            Return False
+        End If
+
+        Return True
+    End Function
+
+    ' The database will not allow a room or an instructor to be booked twice in
+    ' the same slot. Checked here first so the user gets a sentence naming the
+    ' clash instead of a constraint error.
+    Private Function clashes() As Boolean
+        Dim exceptThis As String = If(updating, " AND schedid <> @current", "")
+        Dim current As Integer = If(updating, cid, 0)
+
+        Dim room As Object = GetValue(
+            "SELECT COUNT(*) FROM schedules WHERE classid = @classid AND dayofweek = @day AND timeslot = @time" & exceptThis,
+            P("@classid", Lookup.SelectedId(cmbclassroom)), P("@day", cmbdayofweek.Text.Trim),
+            P("@time", dtptimeslot.Text), P("@current", current))
+        If room IsNot Nothing AndAlso CInt(room) > 0 Then
+            MsgBox("That room is already booked on " & cmbdayofweek.Text.Trim & " at " & dtptimeslot.Text & ".",
+                   MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Room already booked")
+            Return True
+        End If
+
+        Dim teacher As Object = GetValue(
+            "SELECT COUNT(*) FROM schedules WHERE instrid = @instrid AND dayofweek = @day AND timeslot = @time" & exceptThis,
+            P("@instrid", Lookup.SelectedId(cmbinstructor)), P("@day", cmbdayofweek.Text.Trim),
+            P("@time", dtptimeslot.Text), P("@current", current))
+        If teacher IsNot Nothing AndAlso CInt(teacher) > 0 Then
+            MsgBox("That instructor is already teaching on " & cmbdayofweek.Text.Trim & " at " & dtptimeslot.Text & ".",
+                   MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Instructor already booked")
+            Return True
+        End If
+
+        Return False
+    End Function
 
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
@@ -78,13 +151,15 @@
     End Sub
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
-        If cmbdayofweek.Text.Trim = "" Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Exit Sub
-        End If
+        If Not validfields() Then Exit Sub
+        If clashes() Then Exit Sub
 
         If adding Then
-            If SetQuery("INSERT INTO schedules (dayofweek, timeslot) VALUES (@dayofweek, @timeslot)",
+            If SetQuery("INSERT INTO schedules (courseid, instrid, classid, dayofweek, timeslot) " &
+                        "VALUES (@courseid, @instrid, @classid, @dayofweek, @timeslot)",
+                        P("@courseid", Lookup.SelectedId(cmbcourse)),
+                        P("@instrid", Lookup.SelectedId(cmbinstructor)),
+                        P("@classid", Lookup.SelectedId(cmbclassroom)),
                         P("@dayofweek", cmbdayofweek.Text.Trim), P("@timeslot", dtptimeslot.Text)) Then
                 fill()
                 disablebuttons()
@@ -95,7 +170,11 @@
                 Toast.Notify("Schedule added successfully!")
             End If
         ElseIf updating Then
-            If SetQuery("UPDATE schedules SET dayofweek = @dayofweek, timeslot = @timeslot WHERE schedid = @id",
+            If SetQuery("UPDATE schedules SET courseid = @courseid, instrid = @instrid, classid = @classid, " &
+                        "dayofweek = @dayofweek, timeslot = @timeslot WHERE schedid = @id",
+                        P("@courseid", Lookup.SelectedId(cmbcourse)),
+                        P("@instrid", Lookup.SelectedId(cmbinstructor)),
+                        P("@classid", Lookup.SelectedId(cmbclassroom)),
                         P("@dayofweek", cmbdayofweek.Text.Trim), P("@timeslot", dtptimeslot.Text), P("@id", cid)) Then
                 fill()
                 disablebuttons()
@@ -113,12 +192,16 @@
         If adding Or updating Or schedview.SelectedItems.Count = 0 Then Exit Sub
 
         cid = CInt(schedview.SelectedItems(0).SubItems(0).Text)
-        GetQuery("SELECT * FROM schedules WHERE schedid = @id", "schedules", P("@id", cid))
-        If ds.Tables("schedules").Rows.Count = 0 Then Exit Sub
+        GetQuery("SELECT * FROM schedules WHERE schedid = @id", "schedule", P("@id", cid))
+        If ds.Tables("schedule").Rows.Count = 0 Then Exit Sub
 
-        txtschedid.Text = ds.Tables("schedules").Rows(0).Item("schedid").ToString
-        cmbdayofweek.Text = ds.Tables("schedules").Rows(0).Item("dayofweek").ToString
-        dtptimeslot.Text = ds.Tables("schedules").Rows(0).Item("timeslot").ToString
+        Dim row As DataRow = ds.Tables("schedule").Rows(0)
+        txtschedid.Text = row.Item("schedid").ToString
+        Lookup.SelectById(cmbcourse, CInt(row.Item("courseid")))
+        Lookup.SelectById(cmbinstructor, CInt(row.Item("instrid")))
+        Lookup.SelectById(cmbclassroom, CInt(row.Item("classid")))
+        cmbdayofweek.Text = row.Item("dayofweek").ToString
+        dtptimeslot.Text = row.Item("timeslot").ToString
 
         btnupdate.Enabled = True
         btndelete.Enabled = True
@@ -128,6 +211,7 @@
         If cid = Nothing Then
             MsgBox("Select a schedule to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
         Else
+            ' Nothing points at a schedule, so it can always go.
             If MsgBox("Are you sure you want to delete this schedule?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
                 If SetQuery("DELETE FROM schedules WHERE schedid = @id", P("@id", cid)) Then
                     fill()

@@ -29,11 +29,14 @@ Partial Class Courses
         Me.courseview = New System.Windows.Forms.ListView()
         Me.courseid = New System.Windows.Forms.ColumnHeader()
         Me.coursename = New System.Windows.Forms.ColumnHeader()
+        Me.deptname = New System.Windows.Forms.ColumnHeader()
         Me.credits = New System.Windows.Forms.ColumnHeader()
         Me.coursetype = New System.Windows.Forms.ColumnHeader()
         Me.pnlinput = New System.Windows.Forms.Panel()
         Me.lbltxtcoursename = New System.Windows.Forms.Label()
         Me.txtcoursename = New System.Windows.Forms.TextBox()
+        Me.lblcmbdept = New System.Windows.Forms.Label()
+        Me.cmbdept = New System.Windows.Forms.ComboBox()
         Me.lblnumcredits = New System.Windows.Forms.Label()
         Me.numcredits = New System.Windows.Forms.NumericUpDown()
         Me.lblcmbcoursetype = New System.Windows.Forms.Label()
@@ -97,7 +100,7 @@ Partial Class Courses
         Me.courseview.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.courseview.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
         Me.courseview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.courseview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.courseid, Me.coursename, Me.credits, Me.coursetype})
+        Me.courseview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.courseid, Me.coursename, Me.deptname, Me.credits, Me.coursetype})
         Me.courseview.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.courseview.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
         Me.courseview.FullRowSelect = True
@@ -118,17 +121,22 @@ Partial Class Courses
         'coursename
         '
         Me.coursename.Text = "Course"
-        Me.coursename.Width = 300
+        Me.coursename.Width = 200
+        '
+        'deptname
+        '
+        Me.deptname.Text = "Department"
+        Me.deptname.Width = 150
         '
         'credits
         '
         Me.credits.Text = "Credits"
-        Me.credits.Width = 100
+        Me.credits.Width = 66
         '
         'coursetype
         '
         Me.coursetype.Text = "Type"
-        Me.coursetype.Width = 120
+        Me.coursetype.Width = 76
         '
         'pnlinput
         '
@@ -137,6 +145,8 @@ Partial Class Courses
         Me.pnlinput.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
         Me.pnlinput.Controls.Add(Me.lbltxtcoursename)
         Me.pnlinput.Controls.Add(Me.txtcoursename)
+        Me.pnlinput.Controls.Add(Me.lblcmbdept)
+        Me.pnlinput.Controls.Add(Me.cmbdept)
         Me.pnlinput.Controls.Add(Me.lblnumcredits)
         Me.pnlinput.Controls.Add(Me.numcredits)
         Me.pnlinput.Controls.Add(Me.lblcmbcoursetype)
@@ -169,12 +179,35 @@ Partial Class Courses
         Me.txtcoursename.Size = New System.Drawing.Size(328, 25)
         Me.txtcoursename.TabIndex = 2
         '
+        'lblcmbdept
+        '
+        Me.lblcmbdept.AutoSize = True
+        Me.lblcmbdept.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblcmbdept.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
+        Me.lblcmbdept.Location = New System.Drawing.Point(20, 82)
+        Me.lblcmbdept.Name = "lblcmbdept"
+        Me.lblcmbdept.TabIndex = 0
+        Me.lblcmbdept.Text = "Department"
+        '
+        'cmbdept
+        '
+        Me.cmbdept.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.cmbdept.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbdept.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cmbdept.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbdept.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
+        Me.cmbdept.FormattingEnabled = True
+        Me.cmbdept.Location = New System.Drawing.Point(20, 105)
+        Me.cmbdept.Name = "cmbdept"
+        Me.cmbdept.Size = New System.Drawing.Size(328, 25)
+        Me.cmbdept.TabIndex = 3
+        '
         'lblnumcredits
         '
         Me.lblnumcredits.AutoSize = True
         Me.lblnumcredits.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblnumcredits.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
-        Me.lblnumcredits.Location = New System.Drawing.Point(20, 82)
+        Me.lblnumcredits.Location = New System.Drawing.Point(20, 144)
         Me.lblnumcredits.Name = "lblnumcredits"
         Me.lblnumcredits.TabIndex = 0
         Me.lblnumcredits.Text = "Credits"
@@ -185,12 +218,12 @@ Partial Class Courses
         Me.numcredits.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
         Me.numcredits.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.numcredits.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
-        Me.numcredits.Location = New System.Drawing.Point(20, 105)
+        Me.numcredits.Location = New System.Drawing.Point(20, 167)
         Me.numcredits.Maximum = New Decimal(New Integer() {12, 0, 0, 0})
         Me.numcredits.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
         Me.numcredits.Name = "numcredits"
         Me.numcredits.Size = New System.Drawing.Size(328, 25)
-        Me.numcredits.TabIndex = 3
+        Me.numcredits.TabIndex = 4
         Me.numcredits.Value = New Decimal(New Integer() {3, 0, 0, 0})
         '
         'lblcmbcoursetype
@@ -198,7 +231,7 @@ Partial Class Courses
         Me.lblcmbcoursetype.AutoSize = True
         Me.lblcmbcoursetype.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblcmbcoursetype.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
-        Me.lblcmbcoursetype.Location = New System.Drawing.Point(20, 144)
+        Me.lblcmbcoursetype.Location = New System.Drawing.Point(20, 206)
         Me.lblcmbcoursetype.Name = "lblcmbcoursetype"
         Me.lblcmbcoursetype.TabIndex = 0
         Me.lblcmbcoursetype.Text = "Course type"
@@ -212,10 +245,10 @@ Partial Class Courses
         Me.cmbcoursetype.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
         Me.cmbcoursetype.FormattingEnabled = True
         Me.cmbcoursetype.Items.AddRange(New Object() {"Core", "Elective"})
-        Me.cmbcoursetype.Location = New System.Drawing.Point(20, 167)
+        Me.cmbcoursetype.Location = New System.Drawing.Point(20, 229)
         Me.cmbcoursetype.Name = "cmbcoursetype"
         Me.cmbcoursetype.Size = New System.Drawing.Size(328, 25)
-        Me.cmbcoursetype.TabIndex = 4
+        Me.cmbcoursetype.TabIndex = 5
         '
         'lblidcaption
         '
@@ -240,9 +273,11 @@ Partial Class Courses
         ' The fields stretch with the panel, and the record id stays at its foot.
         '
         Me.txtcoursename.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.cmbdept.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.numcredits.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cmbcoursetype.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lbltxtcoursename.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.lblcmbdept.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblnumcredits.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblcmbcoursetype.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblidcaption.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
@@ -365,11 +400,14 @@ Partial Class Courses
     Friend WithEvents courseview As System.Windows.Forms.ListView
     Friend WithEvents courseid As System.Windows.Forms.ColumnHeader
     Friend WithEvents coursename As System.Windows.Forms.ColumnHeader
+    Friend WithEvents deptname As System.Windows.Forms.ColumnHeader
     Friend WithEvents credits As System.Windows.Forms.ColumnHeader
     Friend WithEvents coursetype As System.Windows.Forms.ColumnHeader
     Friend WithEvents pnlinput As System.Windows.Forms.Panel
     Friend WithEvents lbltxtcoursename As System.Windows.Forms.Label
     Friend WithEvents txtcoursename As System.Windows.Forms.TextBox
+    Friend WithEvents lblcmbdept As System.Windows.Forms.Label
+    Friend WithEvents cmbdept As System.Windows.Forms.ComboBox
     Friend WithEvents lblnumcredits As System.Windows.Forms.Label
     Friend WithEvents numcredits As System.Windows.Forms.NumericUpDown
     Friend WithEvents lblcmbcoursetype As System.Windows.Forms.Label

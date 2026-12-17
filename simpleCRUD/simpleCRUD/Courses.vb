@@ -6,12 +6,14 @@
 
     Private Sub Courses_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Connect()
-        ' Only the listed choices are valid, so the box can't be typed into.
-        cmbcoursetype.DropDownStyle = ComboBoxStyle.DropDownList
+
+        ' Every course is run by a department, so the choices come from the
+        ' departments table rather than being typed in.
+        Lookup.Fill(cmbdept, "lookup_departments",
+                    "SELECT deptid, deptname FROM departments ORDER BY deptname")
 
         fill()
-        ' Course names are the longest values here, so that column takes
-        ' up whatever width the window gains.
+        ' The course name column takes up whatever width the window gains.
         Ui.FillWith(courseview, 1)
 
         ' Keep a switched-off button's caption legible: Windows greys it out
@@ -21,16 +23,23 @@
         btnnew.Enabled = True
         btnsave.Enabled = False
         pnlinput.Enabled = False
+
+        Lookup.WarnIfEmpty(cmbdept, "departments", "Departments")
     End Sub
 
 
     Public Sub fill()
-        GetQuery("SELECT * FROM courses", "courses")
+        ' Joined so the list shows the department's name, not its id.
+        GetQuery("SELECT c.courseid, c.coursename, d.deptname, c.credits, c.coursetype " &
+                 "FROM courses c " &
+                 "JOIN departments d ON d.deptid = c.deptid " &
+                 "ORDER BY c.courseid", "courses")
         courseview.Items.Clear()
         For i = 0 To ds.Tables("courses").Rows.Count - 1
             courseview.Items.Add(ds.Tables("courses").Rows(i).Item("courseid").ToString)
             With courseview.Items(i).SubItems
                 .Add(ds.Tables("courses").Rows(i).Item("coursename").ToString)
+                .Add(ds.Tables("courses").Rows(i).Item("deptname").ToString)
                 .Add(ds.Tables("courses").Rows(i).Item("credits").ToString)
                 .Add(ds.Tables("courses").Rows(i).Item("coursetype").ToString)
             End With
@@ -56,8 +65,9 @@
     Public Sub clearfields()
         txtcourseid.Text = Nothing
         txtcoursename.Text = Nothing
+        cmbdept.SelectedIndex = -1
         numcredits.Value = numcredits.Minimum
-        cmbcoursetype.Text = Nothing
+        cmbcoursetype.SelectedIndex = -1
     End Sub
 
     Private Function validfields() As Boolean
@@ -65,6 +75,8 @@
             MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
             Return False
         End If
+
+        If Not Lookup.AllChosen(cmbdept) Then Return False
 
         If numcredits.Value <= 0 Then
             MsgBox("Credits must be greater than zero.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Validation Error")
@@ -97,8 +109,9 @@
         If Not validfields() Then Exit Sub
 
         If adding Then
-            If SetQuery("INSERT INTO courses (coursename, credits, coursetype) VALUES (@coursename, @credits, @coursetype)",
-                        P("@coursename", txtcoursename.Text.Trim), P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim)) Then
+            If SetQuery("INSERT INTO courses (deptid, coursename, credits, coursetype) VALUES (@deptid, @coursename, @credits, @coursetype)",
+                        P("@deptid", Lookup.SelectedId(cmbdept)), P("@coursename", txtcoursename.Text.Trim),
+                        P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim)) Then
                 fill()
                 disablebuttons()
                 clearfields()
@@ -108,8 +121,9 @@
                 Toast.Notify("Course added successfully!")
             End If
         ElseIf updating Then
-            If SetQuery("UPDATE courses SET coursename = @coursename, credits = @credits, coursetype = @coursetype WHERE courseid = @id",
-                        P("@coursename", txtcoursename.Text.Trim), P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim), P("@id", cid)) Then
+            If SetQuery("UPDATE courses SET deptid = @deptid, coursename = @coursename, credits = @credits, coursetype = @coursetype WHERE courseid = @id",
+                        P("@deptid", Lookup.SelectedId(cmbdept)), P("@coursename", txtcoursename.Text.Trim),
+                        P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim), P("@id", cid)) Then
                 fill()
                 disablebuttons()
                 clearfields()
@@ -126,13 +140,15 @@
         If adding Or updating Or courseview.SelectedItems.Count = 0 Then Exit Sub
 
         cid = CInt(courseview.SelectedItems(0).SubItems(0).Text)
-        GetQuery("SELECT * FROM courses WHERE courseid = @id", "courses", P("@id", cid))
-        If ds.Tables("courses").Rows.Count = 0 Then Exit Sub
+        GetQuery("SELECT * FROM courses WHERE courseid = @id", "course", P("@id", cid))
+        If ds.Tables("course").Rows.Count = 0 Then Exit Sub
 
-        txtcourseid.Text = ds.Tables("courses").Rows(0).Item("courseid").ToString
-        txtcoursename.Text = ds.Tables("courses").Rows(0).Item("coursename").ToString
-        numcredits.Text = ds.Tables("courses").Rows(0).Item("credits").ToString
-        cmbcoursetype.Text = ds.Tables("courses").Rows(0).Item("coursetype").ToString
+        Dim row As DataRow = ds.Tables("course").Rows(0)
+        txtcourseid.Text = row.Item("courseid").ToString
+        txtcoursename.Text = row.Item("coursename").ToString
+        Lookup.SelectById(cmbdept, CInt(row.Item("deptid")))
+        numcredits.Text = row.Item("credits").ToString
+        cmbcoursetype.Text = row.Item("coursetype").ToString
 
         btnupdate.Enabled = True
         btndelete.Enabled = True
@@ -141,6 +157,8 @@
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a course to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
+        ElseIf Lookup.BlockDelete(cid, "course", "schedules|courseid|scheduled class|scheduled classes") Then
+            ' A scheduled class points at this course, so it has to stay.
         Else
             If MsgBox("Are you sure you want to delete this course?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
                 If SetQuery("DELETE FROM courses WHERE courseid = @id", P("@id", cid)) Then

@@ -28,9 +28,18 @@ Partial Class Schedules
         Me.lbldetails = New System.Windows.Forms.Label()
         Me.schedview = New System.Windows.Forms.ListView()
         Me.schedid = New System.Windows.Forms.ColumnHeader()
+        Me.coursename = New System.Windows.Forms.ColumnHeader()
+        Me.instructor = New System.Windows.Forms.ColumnHeader()
+        Me.room = New System.Windows.Forms.ColumnHeader()
         Me.dayofweek = New System.Windows.Forms.ColumnHeader()
         Me.timeslot = New System.Windows.Forms.ColumnHeader()
         Me.pnlinput = New System.Windows.Forms.Panel()
+        Me.lblcmbcourse = New System.Windows.Forms.Label()
+        Me.cmbcourse = New System.Windows.Forms.ComboBox()
+        Me.lblcmbinstructor = New System.Windows.Forms.Label()
+        Me.cmbinstructor = New System.Windows.Forms.ComboBox()
+        Me.lblcmbclassroom = New System.Windows.Forms.Label()
+        Me.cmbclassroom = New System.Windows.Forms.ComboBox()
         Me.lblcmbdayofweek = New System.Windows.Forms.Label()
         Me.cmbdayofweek = New System.Windows.Forms.ComboBox()
         Me.lbldtptimeslot = New System.Windows.Forms.Label()
@@ -93,7 +102,7 @@ Partial Class Schedules
         Me.schedview.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.schedview.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
         Me.schedview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.schedview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.schedid, Me.dayofweek, Me.timeslot})
+        Me.schedview.Columns.AddRange(New System.Windows.Forms.ColumnHeader() {Me.schedid, Me.coursename, Me.instructor, Me.room, Me.dayofweek, Me.timeslot})
         Me.schedview.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.schedview.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
         Me.schedview.FullRowSelect = True
@@ -111,21 +120,42 @@ Partial Class Schedules
         Me.schedid.Text = "ID"
         Me.schedid.Width = 46
         '
+        'coursename
+        '
+        Me.coursename.Text = "Course"
+        Me.coursename.Width = 160
+        '
+        'instructor
+        '
+        Me.instructor.Text = "Instructor"
+        Me.instructor.Width = 130
+        '
+        'room
+        '
+        Me.room.Text = "Room"
+        Me.room.Width = 110
+        '
         'dayofweek
         '
-        Me.dayofweek.Text = "Day of week"
-        Me.dayofweek.Width = 220
+        Me.dayofweek.Text = "Day"
+        Me.dayofweek.Width = 96
         '
         'timeslot
         '
-        Me.timeslot.Text = "Time slot"
-        Me.timeslot.Width = 220
+        Me.timeslot.Text = "Time"
+        Me.timeslot.Width = 96
         '
         'pnlinput
         '
         Me.pnlinput.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.pnlinput.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(244, Byte), Integer))
         Me.pnlinput.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.pnlinput.Controls.Add(Me.lblcmbcourse)
+        Me.pnlinput.Controls.Add(Me.cmbcourse)
+        Me.pnlinput.Controls.Add(Me.lblcmbinstructor)
+        Me.pnlinput.Controls.Add(Me.cmbinstructor)
+        Me.pnlinput.Controls.Add(Me.lblcmbclassroom)
+        Me.pnlinput.Controls.Add(Me.cmbclassroom)
         Me.pnlinput.Controls.Add(Me.lblcmbdayofweek)
         Me.pnlinput.Controls.Add(Me.cmbdayofweek)
         Me.pnlinput.Controls.Add(Me.lbldtptimeslot)
@@ -137,12 +167,81 @@ Partial Class Schedules
         Me.pnlinput.Size = New System.Drawing.Size(368, 392)
         Me.pnlinput.TabIndex = 2
         '
+        'lblcmbcourse
+        '
+        Me.lblcmbcourse.AutoSize = True
+        Me.lblcmbcourse.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblcmbcourse.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
+        Me.lblcmbcourse.Location = New System.Drawing.Point(20, 20)
+        Me.lblcmbcourse.Name = "lblcmbcourse"
+        Me.lblcmbcourse.TabIndex = 0
+        Me.lblcmbcourse.Text = "Course"
+        '
+        'cmbcourse
+        '
+        Me.cmbcourse.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.cmbcourse.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbcourse.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cmbcourse.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbcourse.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
+        Me.cmbcourse.FormattingEnabled = True
+        Me.cmbcourse.Location = New System.Drawing.Point(20, 43)
+        Me.cmbcourse.Name = "cmbcourse"
+        Me.cmbcourse.Size = New System.Drawing.Size(328, 25)
+        Me.cmbcourse.TabIndex = 2
+        '
+        'lblcmbinstructor
+        '
+        Me.lblcmbinstructor.AutoSize = True
+        Me.lblcmbinstructor.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblcmbinstructor.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
+        Me.lblcmbinstructor.Location = New System.Drawing.Point(20, 82)
+        Me.lblcmbinstructor.Name = "lblcmbinstructor"
+        Me.lblcmbinstructor.TabIndex = 0
+        Me.lblcmbinstructor.Text = "Instructor"
+        '
+        'cmbinstructor
+        '
+        Me.cmbinstructor.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.cmbinstructor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbinstructor.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cmbinstructor.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbinstructor.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
+        Me.cmbinstructor.FormattingEnabled = True
+        Me.cmbinstructor.Location = New System.Drawing.Point(20, 105)
+        Me.cmbinstructor.Name = "cmbinstructor"
+        Me.cmbinstructor.Size = New System.Drawing.Size(328, 25)
+        Me.cmbinstructor.TabIndex = 3
+        '
+        'lblcmbclassroom
+        '
+        Me.lblcmbclassroom.AutoSize = True
+        Me.lblcmbclassroom.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblcmbclassroom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
+        Me.lblcmbclassroom.Location = New System.Drawing.Point(20, 144)
+        Me.lblcmbclassroom.Name = "lblcmbclassroom"
+        Me.lblcmbclassroom.TabIndex = 0
+        Me.lblcmbclassroom.Text = "Classroom"
+        '
+        'cmbclassroom
+        '
+        Me.cmbclassroom.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.cmbclassroom.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbclassroom.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cmbclassroom.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbclassroom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
+        Me.cmbclassroom.FormattingEnabled = True
+        Me.cmbclassroom.Location = New System.Drawing.Point(20, 167)
+        Me.cmbclassroom.Name = "cmbclassroom"
+        Me.cmbclassroom.Size = New System.Drawing.Size(328, 25)
+        Me.cmbclassroom.TabIndex = 4
+        '
         'lblcmbdayofweek
         '
         Me.lblcmbdayofweek.AutoSize = True
         Me.lblcmbdayofweek.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblcmbdayofweek.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
-        Me.lblcmbdayofweek.Location = New System.Drawing.Point(20, 20)
+        Me.lblcmbdayofweek.Location = New System.Drawing.Point(20, 206)
         Me.lblcmbdayofweek.Name = "lblcmbdayofweek"
         Me.lblcmbdayofweek.TabIndex = 0
         Me.lblcmbdayofweek.Text = "Day of week"
@@ -156,17 +255,17 @@ Partial Class Schedules
         Me.cmbdayofweek.ForeColor = System.Drawing.Color.FromArgb(CType(CType(42, Byte), Integer), CType(CType(40, Byte), Integer), CType(CType(38, Byte), Integer))
         Me.cmbdayofweek.FormattingEnabled = True
         Me.cmbdayofweek.Items.AddRange(New Object() {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"})
-        Me.cmbdayofweek.Location = New System.Drawing.Point(20, 43)
+        Me.cmbdayofweek.Location = New System.Drawing.Point(20, 229)
         Me.cmbdayofweek.Name = "cmbdayofweek"
         Me.cmbdayofweek.Size = New System.Drawing.Size(328, 25)
-        Me.cmbdayofweek.TabIndex = 2
+        Me.cmbdayofweek.TabIndex = 5
         '
         'lbldtptimeslot
         '
         Me.lbldtptimeslot.AutoSize = True
         Me.lbldtptimeslot.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lbldtptimeslot.ForeColor = System.Drawing.Color.FromArgb(CType(CType(87, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(78, Byte), Integer))
-        Me.lbldtptimeslot.Location = New System.Drawing.Point(20, 82)
+        Me.lbldtptimeslot.Location = New System.Drawing.Point(20, 268)
         Me.lbldtptimeslot.Name = "lbldtptimeslot"
         Me.lbldtptimeslot.TabIndex = 0
         Me.lbldtptimeslot.Text = "Time slot"
@@ -175,11 +274,11 @@ Partial Class Schedules
         '
         Me.dtptimeslot.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.dtptimeslot.Format = System.Windows.Forms.DateTimePickerFormat.Time
-        Me.dtptimeslot.Location = New System.Drawing.Point(20, 105)
+        Me.dtptimeslot.Location = New System.Drawing.Point(20, 291)
         Me.dtptimeslot.Name = "dtptimeslot"
         Me.dtptimeslot.ShowUpDown = True
         Me.dtptimeslot.Size = New System.Drawing.Size(328, 25)
-        Me.dtptimeslot.TabIndex = 3
+        Me.dtptimeslot.TabIndex = 6
         '
         'lblidcaption
         '
@@ -203,8 +302,14 @@ Partial Class Schedules
         '
         ' The fields stretch with the panel, and the record id stays at its foot.
         '
+        Me.cmbcourse.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.cmbinstructor.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.cmbclassroom.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cmbdayofweek.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.dtptimeslot.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.lblcmbcourse.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.lblcmbinstructor.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.lblcmbclassroom.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblcmbdayofweek.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lbldtptimeslot.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblidcaption.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
@@ -325,9 +430,18 @@ Partial Class Schedules
     Friend WithEvents lbldetails As System.Windows.Forms.Label
     Friend WithEvents schedview As System.Windows.Forms.ListView
     Friend WithEvents schedid As System.Windows.Forms.ColumnHeader
+    Friend WithEvents coursename As System.Windows.Forms.ColumnHeader
+    Friend WithEvents instructor As System.Windows.Forms.ColumnHeader
+    Friend WithEvents room As System.Windows.Forms.ColumnHeader
     Friend WithEvents dayofweek As System.Windows.Forms.ColumnHeader
     Friend WithEvents timeslot As System.Windows.Forms.ColumnHeader
     Friend WithEvents pnlinput As System.Windows.Forms.Panel
+    Friend WithEvents lblcmbcourse As System.Windows.Forms.Label
+    Friend WithEvents cmbcourse As System.Windows.Forms.ComboBox
+    Friend WithEvents lblcmbinstructor As System.Windows.Forms.Label
+    Friend WithEvents cmbinstructor As System.Windows.Forms.ComboBox
+    Friend WithEvents lblcmbclassroom As System.Windows.Forms.Label
+    Friend WithEvents cmbclassroom As System.Windows.Forms.ComboBox
     Friend WithEvents lblcmbdayofweek As System.Windows.Forms.Label
     Friend WithEvents cmbdayofweek As System.Windows.Forms.ComboBox
     Friend WithEvents lbldtptimeslot As System.Windows.Forms.Label

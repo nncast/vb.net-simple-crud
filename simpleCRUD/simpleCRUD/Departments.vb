@@ -141,6 +141,10 @@
     Private Sub btndelete_Click_1(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a department to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
+        ElseIf Lookup.BlockDelete(cid, "department",
+                                  "courses|deptid|course|courses",
+                                  "instructors|deptid|instructor|instructors") Then
+            ' Courses or instructors still belong to this department.
         Else
             If MsgBox("Are you sure you want to delete this department?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
                 If SetQuery("DELETE FROM departments WHERE deptid = @id", P("@id", cid)) Then

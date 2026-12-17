@@ -13,9 +13,7 @@
 --  outside the app:
 --      sqlite3 dbstudent.db < dbstudent.sql
 --
---  This file was reverse-engineered from the app's own CRUD code — every
---  table and column here exists because a SELECT/INSERT/UPDATE/DELETE in the
---  VB.NET forms actually reads or writes it. Referenced from:
+--  Referenced from:
 --    Conn.vb          -> opens dbstudent.db, runs this script on first run
 --    Classrooms.vb    -> classrooms
 --    Courses.vb       -> courses
@@ -23,8 +21,30 @@
 --    Instructors.vb   -> instructors
 --    Schedules.vb     -> schedules
 --
---  The five tables are independent — no form joins or looks up another
---  table, so there are no foreign keys between them.
+--  ---------------------------------------------------------------------------
+--  How the tables relate
+--  ---------------------------------------------------------------------------
+--
+--                         departments
+--                        /           \
+--                  courses           instructors
+--                        \     |     /
+--                         schedules  --- classrooms
+--
+--    * A course is run by one department, and an instructor belongs to one
+--      department.
+--    * A schedule is the row that ties everything together: it says which
+--      course, taught by which instructor, meets in which classroom, on which
+--      day and at what time.
+--
+--  Every foreign key is ON DELETE RESTRICT (SQLite's default), so a
+--  department that still has courses or instructors cannot be deleted, and
+--  neither can a course, instructor or classroom still used by a schedule.
+--  The forms check for this first and explain what is in the way, so the
+--  user sees a sentence rather than a constraint error.
+--
+--  Foreign keys are only enforced when the connection asks for them, which is
+--  why the connection string in App.config sets "Foreign Keys=True".
 --
 --  Notes on the SQLite port (the app ran on MySQL/InnoDB until v0.3.0):
 --    * INTEGER PRIMARY KEY AUTOINCREMENT replaces INT UNSIGNED AUTO_INCREMENT.
@@ -40,40 +60,21 @@
 --    * No ENGINE= clause: there is one storage engine.
 -- ============================================================================
 
--- ----------------------------------------------------------------------------
--- classrooms
---   Full CRUD in Classrooms.vb. bldgname values come from cmbbldgname
---   (Building A-E).
--- ----------------------------------------------------------------------------
-DROP TABLE IF EXISTS classrooms;
-CREATE TABLE classrooms (
-  classid    INTEGER PRIMARY KEY AUTOINCREMENT,
-  bldgname   TEXT    NOT NULL,
-  roomnum    TEXT    NOT NULL,
-  capacity   INTEGER NOT NULL CHECK (capacity > 0),
-  equipment  TEXT    NOT NULL
-);
-
--- ----------------------------------------------------------------------------
--- courses
---   Full CRUD in Courses.vb. credits comes from the numcredits NumericUpDown;
---   coursetype from cmbcoursetype (Core / Elective).
--- ----------------------------------------------------------------------------
+-- Dropped children first: a parent cannot be dropped while a child still
+-- references it.
+DROP TABLE IF EXISTS schedules;
 DROP TABLE IF EXISTS courses;
-CREATE TABLE courses (
-  courseid    INTEGER PRIMARY KEY AUTOINCREMENT,
-  coursename  TEXT    NOT NULL,
-  credits     INTEGER NOT NULL CHECK (credits > 0),
-  coursetype  TEXT    NOT NULL
-);
+DROP TABLE IF EXISTS instructors;
+DROP TABLE IF EXISTS classrooms;
+DROP TABLE IF EXISTS departments;
 
 -- ----------------------------------------------------------------------------
 -- departments
 --   Full CRUD in Departments.vb. officelocation values come from
 --   cmbofficelocation (Building A-D). phonenum is text so leading zeros,
 --   dashes and "+" survive.
+--   Parent of courses and instructors.
 -- ----------------------------------------------------------------------------
-DROP TABLE IF EXISTS departments;
 CREATE TABLE departments (
   deptid          INTEGER PRIMARY KEY AUTOINCREMENT,
   deptname        TEXT    NOT NULL,
@@ -83,16 +84,59 @@ CREATE TABLE departments (
 );
 
 -- ----------------------------------------------------------------------------
+-- classrooms
+--   Full CRUD in Classrooms.vb. bldgname values come from cmbbldgname
+--   (Building A-E).
+--   Parent of schedules.
+-- ----------------------------------------------------------------------------
+CREATE TABLE classrooms (
+  classid    INTEGER PRIMARY KEY AUTOINCREMENT,
+  bldgname   TEXT    NOT NULL,
+  roomnum    TEXT    NOT NULL,
+  capacity   INTEGER NOT NULL CHECK (capacity > 0),
+  equipment  TEXT    NOT NULL,
+
+  -- Two rooms cannot share a number inside the same building.
+  UNIQUE (bldgname, roomnum)
+);
+
+-- ----------------------------------------------------------------------------
+-- courses
+--   Full CRUD in Courses.vb. credits comes from the numcredits NumericUpDown;
+--   coursetype from cmbcoursetype (Core / Elective).
+--   Belongs to a department; parent of schedules.
+-- ----------------------------------------------------------------------------
+CREATE TABLE courses (
+  courseid    INTEGER PRIMARY KEY AUTOINCREMENT,
+  deptid      INTEGER NOT NULL,
+  coursename  TEXT    NOT NULL,
+  credits     INTEGER NOT NULL CHECK (credits > 0),
+  coursetype  TEXT    NOT NULL,
+
+  FOREIGN KEY (deptid) REFERENCES departments (deptid)
+);
+
+CREATE INDEX idx_courses_deptid ON courses (deptid);
+
+-- ----------------------------------------------------------------------------
 -- instructors
 --   Full CRUD in Instructors.vb.
+--   Belongs to a department; parent of schedules.
 -- ----------------------------------------------------------------------------
-DROP TABLE IF EXISTS instructors;
 CREATE TABLE instructors (
   instrid  INTEGER PRIMARY KEY AUTOINCREMENT,
+  deptid   INTEGER NOT NULL,
   fname    TEXT    NOT NULL,
   lname    TEXT    NOT NULL,
-  email    TEXT    NOT NULL
+  email    TEXT    NOT NULL,
+
+  -- One address, one person: it is how the school reaches them.
+  UNIQUE (email),
+
+  FOREIGN KEY (deptid) REFERENCES departments (deptid)
 );
+
+CREATE INDEX idx_instructors_deptid ON instructors (deptid);
 
 -- ----------------------------------------------------------------------------
 -- schedules
@@ -100,35 +144,61 @@ CREATE TABLE instructors (
 --   (Monday-Friday). timeslot is stored as text because the form saves
 --   dtptimeslot.Text verbatim (e.g. "9:30:00 AM") and reads it back into the
 --   same picker -- a TIME column would reject or mangle the AM/PM suffix.
+--
+--   This is the table that ties the others together: which course, taught by
+--   which instructor, in which room, when.
 -- ----------------------------------------------------------------------------
-DROP TABLE IF EXISTS schedules;
 CREATE TABLE schedules (
   schedid    INTEGER PRIMARY KEY AUTOINCREMENT,
+  courseid   INTEGER NOT NULL,
+  instrid    INTEGER NOT NULL,
+  classid    INTEGER NOT NULL,
   dayofweek  TEXT    NOT NULL,
-  timeslot   TEXT    NOT NULL
+  timeslot   TEXT    NOT NULL,
+
+  -- A room holds one class at a time, and an instructor cannot teach two
+  -- classes at once. Both are caught here rather than left to whoever is
+  -- reading the timetable.
+  UNIQUE (classid, dayofweek, timeslot),
+  UNIQUE (instrid, dayofweek, timeslot),
+
+  FOREIGN KEY (courseid) REFERENCES courses (courseid),
+  FOREIGN KEY (instrid)  REFERENCES instructors (instrid),
+  FOREIGN KEY (classid)  REFERENCES classrooms (classid)
 );
+
+CREATE INDEX idx_schedules_courseid ON schedules (courseid);
+CREATE INDEX idx_schedules_instrid  ON schedules (instrid);
+CREATE INDEX idx_schedules_classid  ON schedules (classid);
 
 -- ============================================================================
 --  Seed data -- a few sample rows so each form's list isn't empty on first
---  run. Values match the forms' combo box options. Safe to delete.
+--  run. Values match the forms' combo box options. Safe to delete, as long as
+--  you delete schedules before the rows they point at.
+--
+--  Inserted parents first so the foreign keys resolve. The ids are written
+--  out rather than left to AUTOINCREMENT, so the references below are easy
+--  to follow.
 -- ============================================================================
 
-INSERT INTO classrooms (bldgname, roomnum, capacity, equipment) VALUES
-  ('Building A', '101', 40, 'Projector, Whiteboard'),
-  ('Building B', '205', 30, 'Computers');
+INSERT INTO departments (deptid, deptname, depthead, phonenum, officelocation) VALUES
+  (1, 'Computer Science', 'Maria Santos', '555-1234', 'Building A'),
+  (2, 'Mathematics',      'Jose Reyes',   '555-5678', 'Building C');
 
-INSERT INTO courses (coursename, credits, coursetype) VALUES
-  ('Introduction to Programming', 3, 'Core'),
-  ('Web Development', 3, 'Elective');
+INSERT INTO classrooms (classid, bldgname, roomnum, capacity, equipment) VALUES
+  (1, 'Building A', '101', 40, 'Projector, Whiteboard'),
+  (2, 'Building B', '205', 30, 'Computers');
 
-INSERT INTO departments (deptname, depthead, phonenum, officelocation) VALUES
-  ('Computer Science', 'Maria Santos', '555-1234', 'Building A'),
-  ('Mathematics', 'Jose Reyes', '555-5678', 'Building C');
+INSERT INTO courses (courseid, deptid, coursename, credits, coursetype) VALUES
+  (1, 1, 'Introduction to Programming', 3, 'Core'),
+  (2, 1, 'Web Development',             3, 'Elective');
 
-INSERT INTO instructors (fname, lname, email) VALUES
-  ('Ana', 'Cruz', 'ana.cruz@example.com'),
-  ('Mark', 'Dela Rosa', 'mark.delarosa@example.com');
+INSERT INTO instructors (instrid, deptid, fname, lname, email) VALUES
+  (1, 1, 'Ana',  'Cruz',       'ana.cruz@example.com'),
+  (2, 2, 'Mark', 'Dela Rosa',  'mark.delarosa@example.com');
 
-INSERT INTO schedules (dayofweek, timeslot) VALUES
-  ('Monday', '8:00:00 AM'),
-  ('Wednesday', '1:30:00 PM');
+-- Intro to Programming with Ana Cruz in Building A 101 on Monday morning,
+-- Web Development with Mark Dela Rosa in Building B 205 on Wednesday.
+INSERT INTO schedules (schedid, courseid, instrid, classid, dayofweek, timeslot) VALUES
+  (1, 1, 1, 1, 'Monday',    '8:00:00 AM'),
+  (2, 2, 2, 2, 'Wednesday', '1:30:00 PM');
