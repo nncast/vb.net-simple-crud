@@ -11,6 +11,14 @@
         cmbdayofweek.DropDownStyle = ComboBoxStyle.DropDownList
 
         fill()
+        ' The day column is the widest here, so it takes
+        ' up whatever width the window gains.
+        Ui.FillWith(schedview, 1)
+
+        ' Keep a switched-off button's caption legible: Windows greys it out
+        ' whatever ForeColor says, and grey on the filled blue cannot be read.
+        Ui.TrackEnabled(btnnew, btnupdate, btndelete, btncancel, btnsave)
+
         btnnew.Enabled = True
         btnsave.Enabled = False
         pnlinput.Enabled = False
