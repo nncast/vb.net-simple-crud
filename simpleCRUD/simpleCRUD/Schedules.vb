@@ -107,35 +107,12 @@
         Return True
     End Function
 
-    ' The database will not allow a room or an instructor to be booked twice in
-    ' the same slot. Checked here first so the user gets a sentence naming the
-    ' clash instead of a constraint error.
-    Private Function clashes() As Boolean
-        Dim exceptThis As String = If(updating, " AND schedid <> @current", "")
-        Dim current As Integer = If(updating, cid, 0)
 
-        Dim room As Object = GetValue(
-            "SELECT COUNT(*) FROM schedules WHERE classid = @classid AND dayofweek = @day AND timeslot = @time" & exceptThis,
-            P("@classid", Lookup.SelectedId(cmbclassroom)), P("@day", cmbdayofweek.Text.Trim),
-            P("@time", dtptimeslot.Text), P("@current", current))
-        If room IsNot Nothing AndAlso CInt(room) > 0 Then
-            MsgBox("That room is already booked on " & cmbdayofweek.Text.Trim & " at " & dtptimeslot.Text & ".",
-                   MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Room already booked")
-            Return True
-        End If
-
-        Dim teacher As Object = GetValue(
-            "SELECT COUNT(*) FROM schedules WHERE instrid = @instrid AND dayofweek = @day AND timeslot = @time" & exceptThis,
-            P("@instrid", Lookup.SelectedId(cmbinstructor)), P("@day", cmbdayofweek.Text.Trim),
-            P("@time", dtptimeslot.Text), P("@current", current))
-        If teacher IsNot Nothing AndAlso CInt(teacher) > 0 Then
-            MsgBox("That instructor is already teaching on " & cmbdayofweek.Text.Trim & " at " & dtptimeslot.Text & ".",
-                   MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Instructor already booked")
-            Return True
-        End If
-
-        Return False
-    End Function
+    Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
+        Using log As New ActivityLogForm()
+            log.ShowDialog(Me)
+        End Using
+    End Sub
 
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
@@ -158,40 +135,28 @@
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
         If Not validfields() Then Exit Sub
-        If clashes() Then Exit Sub
 
-        If adding Then
-            If SetQuery("INSERT INTO schedules (courseid, instrid, classid, dayofweek, timeslot) " &
-                        "VALUES (@courseid, @instrid, @classid, @dayofweek, @timeslot)",
-                        P("@courseid", Lookup.SelectedId(cmbcourse)),
-                        P("@instrid", Lookup.SelectedId(cmbinstructor)),
-                        P("@classid", Lookup.SelectedId(cmbclassroom)),
-                        P("@dayofweek", cmbdayofweek.Text.Trim), P("@timeslot", dtptimeslot.Text)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                Toast.Notify("Schedule added successfully!")
-            End If
-        ElseIf updating Then
-            If SetQuery("UPDATE schedules SET courseid = @courseid, instrid = @instrid, classid = @classid, " &
-                        "dayofweek = @dayofweek, timeslot = @timeslot WHERE schedid = @id",
-                        P("@courseid", Lookup.SelectedId(cmbcourse)),
-                        P("@instrid", Lookup.SelectedId(cmbinstructor)),
-                        P("@classid", Lookup.SelectedId(cmbclassroom)),
-                        P("@dayofweek", cmbdayofweek.Text.Trim), P("@timeslot", dtptimeslot.Text), P("@id", cid)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                cid = Nothing
-                Toast.Notify("Schedule updated successfully!")
-            End If
-        End If
+        Try
+            RecordsLogic.SaveSchedule(If(adding, 0, cid), Lookup.SelectedId(cmbcourse),
+                                      Lookup.SelectedId(cmbinstructor), Lookup.SelectedId(cmbclassroom),
+                                      cmbdayofweek.Text.Trim, dtptimeslot.Text)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not save the schedule: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        Dim message As String = If(adding, "Schedule added successfully!", "Schedule updated successfully!")
+        fill()
+        disablebuttons()
+        clearfields()
+        pnlinput.Enabled = False
+        adding = False
+        updating = False
+        cid = Nothing
+        Toast.Notify(message)
     End Sub
 
     Private Sub schedview_DoubleClick(sender As Object, e As EventArgs) Handles schedview.DoubleClick
@@ -216,18 +181,26 @@
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a schedule to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
-        Else
-            ' Nothing points at a schedule, so it can always go.
-            If MsgBox("Are you sure you want to delete this schedule?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
-                If SetQuery("DELETE FROM schedules WHERE schedid = @id", P("@id", cid)) Then
-                    fill()
-                    clearfields()
-                    cid = Nothing
-                    disablebuttons()
-                    Toast.Notify("Schedule deleted successfully!")
-                End If
-            End If
+            Exit Sub
         End If
+
+        If MsgBox("Are you sure you want to delete this schedule?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") <> MsgBoxResult.Yes Then Exit Sub
+
+        Try
+            RecordsLogic.DeleteSchedule(cid)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Delete")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not delete the schedule: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        fill()
+        clearfields()
+        cid = Nothing
+        disablebuttons()
+        Toast.Notify("Schedule deleted successfully!")
     End Sub
 
     Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click

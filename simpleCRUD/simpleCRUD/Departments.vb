@@ -71,6 +71,12 @@
         Return True
     End Function
 
+    Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
+        Using log As New ActivityLogForm()
+            log.ShowDialog(Me)
+        End Using
+    End Sub
+
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
         clearfields()
@@ -93,32 +99,26 @@
     Private Sub btnsave_Click_1(sender As Object, e As EventArgs) Handles btnsave.Click
         If Not validfields() Then Exit Sub
 
-        If adding Then
-            If SetQuery("INSERT INTO departments (deptname, depthead, phonenum, officelocation) VALUES (@deptname, @depthead, @phonenum, @officelocation)",
-                        P("@deptname", txtdeptname.Text.Trim), P("@depthead", txtdepthead.Text.Trim),
-                        P("@phonenum", txtphonenum.Text.Trim), P("@officelocation", cmbofficelocation.Text.Trim)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                Toast.Notify("Department added successfully!")
-            End If
-        ElseIf updating Then
-            If SetQuery("UPDATE departments SET deptname = @deptname, depthead = @depthead, phonenum = @phonenum, officelocation = @officelocation WHERE deptid = @id",
-                        P("@deptname", txtdeptname.Text.Trim), P("@depthead", txtdepthead.Text.Trim),
-                        P("@phonenum", txtphonenum.Text.Trim), P("@officelocation", cmbofficelocation.Text.Trim), P("@id", cid)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                cid = Nothing
-                Toast.Notify("Department updated successfully!")
-            End If
-        End If
+        Try
+            RecordsLogic.SaveDepartment(If(adding, 0, cid), txtdeptname.Text.Trim, txtdepthead.Text.Trim,
+                                        txtphonenum.Text.Trim, cmbofficelocation.Text.Trim)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not save the department: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        Dim message As String = If(adding, "Department added successfully!", "Department updated successfully!")
+        fill()
+        disablebuttons()
+        clearfields()
+        pnlinput.Enabled = False
+        adding = False
+        updating = False
+        cid = Nothing
+        Toast.Notify(message)
     End Sub
 
     Private Sub deptview_DoubleClick(sender As Object, e As EventArgs) Handles deptview.DoubleClick
@@ -141,21 +141,26 @@
     Private Sub btndelete_Click_1(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a department to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
-        ElseIf Lookup.BlockDelete(cid, "department",
-                                  "courses|deptid|course|courses",
-                                  "instructors|deptid|instructor|instructors") Then
-            ' Courses or instructors still belong to this department.
-        Else
-            If MsgBox("Are you sure you want to delete this department?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
-                If SetQuery("DELETE FROM departments WHERE deptid = @id", P("@id", cid)) Then
-                    fill()
-                    clearfields()
-                    cid = Nothing
-                    disablebuttons()
-                    Toast.Notify("Department deleted successfully!")
-                End If
-            End If
+            Exit Sub
         End If
+
+        If MsgBox("Are you sure you want to delete this department?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") <> MsgBoxResult.Yes Then Exit Sub
+
+        Try
+            RecordsLogic.DeleteDepartment(cid)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Delete")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not delete the department: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        fill()
+        clearfields()
+        cid = Nothing
+        disablebuttons()
+        Toast.Notify("Department deleted successfully!")
     End Sub
 
     Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click

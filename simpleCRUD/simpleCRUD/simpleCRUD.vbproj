@@ -128,6 +128,14 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Compile Include="ActivityLogForm.Designer.vb">
+      <DependentUpon>ActivityLogForm.vb</DependentUpon>
+    </Compile>
+    <Compile Include="ActivityLogForm.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ActivityLog.vb" />
+    <Compile Include="RecordsLogic.vb" />
     <Compile Include="Schedules.Designer.vb">
       <DependentUpon>Schedules.vb</DependentUpon>
     </Compile>

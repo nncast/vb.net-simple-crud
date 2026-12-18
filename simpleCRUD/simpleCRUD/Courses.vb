@@ -86,6 +86,12 @@
         Return True
     End Function
 
+    Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
+        Using log As New ActivityLogForm()
+            log.ShowDialog(Me)
+        End Using
+    End Sub
+
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
         clearfields()
@@ -108,32 +114,26 @@
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
         If Not validfields() Then Exit Sub
 
-        If adding Then
-            If SetQuery("INSERT INTO courses (deptid, coursename, credits, coursetype) VALUES (@deptid, @coursename, @credits, @coursetype)",
-                        P("@deptid", Lookup.SelectedId(cmbdept)), P("@coursename", txtcoursename.Text.Trim),
-                        P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                Toast.Notify("Course added successfully!")
-            End If
-        ElseIf updating Then
-            If SetQuery("UPDATE courses SET deptid = @deptid, coursename = @coursename, credits = @credits, coursetype = @coursetype WHERE courseid = @id",
-                        P("@deptid", Lookup.SelectedId(cmbdept)), P("@coursename", txtcoursename.Text.Trim),
-                        P("@credits", CInt(numcredits.Value)), P("@coursetype", cmbcoursetype.Text.Trim), P("@id", cid)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                cid = Nothing
-                Toast.Notify("Course updated successfully!")
-            End If
-        End If
+        Try
+            RecordsLogic.SaveCourse(If(adding, 0, cid), Lookup.SelectedId(cmbdept), txtcoursename.Text.Trim,
+                                    CInt(numcredits.Value), cmbcoursetype.Text.Trim)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not save the course: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        Dim message As String = If(adding, "Course added successfully!", "Course updated successfully!")
+        fill()
+        disablebuttons()
+        clearfields()
+        pnlinput.Enabled = False
+        adding = False
+        updating = False
+        cid = Nothing
+        Toast.Notify(message)
     End Sub
 
     Private Sub courseview_DoubleClick(sender As Object, e As EventArgs) Handles courseview.DoubleClick
@@ -157,19 +157,26 @@
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a course to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
-        ElseIf Lookup.BlockDelete(cid, "course", "schedules|courseid|scheduled class|scheduled classes") Then
-            ' A scheduled class points at this course, so it has to stay.
-        Else
-            If MsgBox("Are you sure you want to delete this course?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
-                If SetQuery("DELETE FROM courses WHERE courseid = @id", P("@id", cid)) Then
-                    fill()
-                    clearfields()
-                    cid = Nothing
-                    disablebuttons()
-                    Toast.Notify("Course deleted successfully!")
-                End If
-            End If
+            Exit Sub
         End If
+
+        If MsgBox("Are you sure you want to delete this course?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") <> MsgBoxResult.Yes Then Exit Sub
+
+        Try
+            RecordsLogic.DeleteCourse(cid)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Delete")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not delete the course: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        fill()
+        clearfields()
+        cid = Nothing
+        disablebuttons()
+        Toast.Notify("Course deleted successfully!")
     End Sub
 
     Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click

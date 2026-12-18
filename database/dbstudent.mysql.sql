@@ -155,6 +155,27 @@ CREATE TABLE schedules (
   CONSTRAINT fk_schedules_classroom FOREIGN KEY (classid) REFERENCES classrooms (classid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ----------------------------------------------------------------------------
+--  activitylog
+--    The audit trail. Every save and delete that goes through RecordsLogic
+--    writes one line here, inside that operation's transaction: a save that
+--    rolls back takes its line with it. Nobody signs in to this app, so a
+--    line records what happened and when, not who. Read it from the Activity
+--    log button on any form.
+--
+--    The app creates this table itself if it is missing, so an existing
+--    database keeps working without anyone running a script.
+-- ----------------------------------------------------------------------------
+CREATE TABLE activitylog (
+  logid    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  module   VARCHAR(100) NOT NULL,
+  action   VARCHAR(100) NOT NULL,
+  recordid INT NULL,
+  loggedat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (logid),
+  KEY idx_activitylog_loggedat (loggedat)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ============================================================================
 --  Seed data -- a few sample rows so each form's list isn't empty on first
 --  run. Values match the forms' combo box options. Safe to delete, as long as
