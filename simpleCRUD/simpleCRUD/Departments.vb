@@ -1,13 +1,9 @@
 ﻿Public Class Departments
 
-    Public adding As Boolean = False
-    Public updating As Boolean = False
     Private cid As Integer = Nothing
 
     Private Sub Departments_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Connect()
-        ' Only the listed choices are valid, so the box can't be typed into.
-        cmbofficelocation.DropDownStyle = ComboBoxStyle.DropDownList
 
         fill()
         ' Department names are the longest values here, so that column takes
@@ -15,12 +11,12 @@
         Ui.FillWith(deptview, 1)
 
         ' Keep a switched-off button's caption legible: Windows greys it out
-        ' whatever ForeColor says, and grey on the filled blue cannot be read.
-        Ui.TrackEnabled(btnnew, btnupdate, btndelete, btncancel, btnsave)
+        ' whatever ForeColor says.
+        Ui.TrackEnabled(btnnew, btnupdate, btndelete, btnactivitylog)
 
         btnnew.Enabled = True
-        btnsave.Enabled = False
-        pnlinput.Enabled = False
+        btnupdate.Enabled = False
+        btndelete.Enabled = False
     End Sub
 
     Public Sub fill()
@@ -37,52 +33,28 @@
         Next
     End Sub
 
-    Public Sub enablebuttons()
-        btnnew.Enabled = 0
-        btnupdate.Enabled = 0
-        btndelete.Enabled = 0
-        btncancel.Enabled = 1
-        btnsave.Enabled = 1
-    End Sub
-
-    Public Sub disablebuttons()
-        btnnew.Enabled = 1
-        btnupdate.Enabled = 1
-        btndelete.Enabled = 1
-        btncancel.Enabled = 1
-        btnsave.Enabled = 0
-    End Sub
-
-    Public Sub clearfields()
-        txtdeptid.Text = Nothing
-        txtdeptname.Text = Nothing
-        txtdepthead.Text = Nothing
-        txtphonenum.Text = Nothing
-        cmbofficelocation.Text = Nothing
-    End Sub
-
-    Private Function validfields() As Boolean
-        ' An empty masked box still returns its "-" literal, so check MaskCompleted.
-        If txtdeptname.Text.Trim = "" Or txtdepthead.Text.Trim = "" Or cmbofficelocation.Text.Trim = "" Or Not txtphonenum.MaskCompleted Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Return False
-        End If
-
-        Return True
-    End Function
-
     Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
         Using log As New ActivityLogForm()
             log.ShowDialog(Me)
         End Using
     End Sub
 
+    ' Add, edit and the list's double-click all go through the same dialog:
+    ' it takes the id -- 0 to add -- and answers with its DialogResult.
+    Private Sub OpenDepartment(recordId As Integer)
+        Using dlg As New DlgDepartment()
+            dlg.RecordID = recordId
+            If dlg.ShowDialog(Me) = DialogResult.OK Then
+                fill()
+                cid = Nothing
+                btnupdate.Enabled = False
+                btndelete.Enabled = False
+            End If
+        End Using
+    End Sub
+
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
-        enablebuttons()
-        clearfields()
-        cid = Nothing
-        pnlinput.Enabled = True
-        adding = True
+        OpenDepartment(0)
     End Sub
 
     Private Sub btnupdate_Click(sender As Object, e As EventArgs) Handles btnupdate.Click
@@ -91,51 +63,25 @@
             Exit Sub
         End If
 
-        enablebuttons()
-        updating = True
-        pnlinput.Enabled = True
+        OpenDepartment(cid)
     End Sub
 
-    Private Sub btnsave_Click_1(sender As Object, e As EventArgs) Handles btnsave.Click
-        If Not validfields() Then Exit Sub
-
-        Try
-            RecordsLogic.SaveDepartment(If(adding, 0, cid), txtdeptname.Text.Trim, txtdepthead.Text.Trim,
-                                        txtphonenum.Text.Trim, cmbofficelocation.Text.Trim)
-        Catch ex As ApplicationException
-            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+    Private Sub deptview_SelectedIndexChanged(sender As Object, e As EventArgs) Handles deptview.SelectedIndexChanged
+        If deptview.SelectedItems.Count = 0 Then
+            cid = Nothing
+            btnupdate.Enabled = False
+            btndelete.Enabled = False
             Exit Sub
-        Catch ex As Exception
-            MsgBox("Could not save the department: " & ex.Message, MsgBoxStyle.Critical, "Error")
-            Exit Sub
-        End Try
+        End If
 
-        Dim message As String = If(adding, "Department added successfully!", "Department updated successfully!")
-        fill()
-        disablebuttons()
-        clearfields()
-        pnlinput.Enabled = False
-        adding = False
-        updating = False
-        cid = Nothing
-        Toast.Notify(message)
+        cid = CInt(deptview.SelectedItems(0).SubItems(0).Text)
+        btnupdate.Enabled = True
+        btndelete.Enabled = True
     End Sub
 
     Private Sub deptview_DoubleClick(sender As Object, e As EventArgs) Handles deptview.DoubleClick
-        If adding Or updating Or deptview.SelectedItems.Count = 0 Then Exit Sub
-
-        cid = CInt(deptview.SelectedItems(0).SubItems(0).Text)
-        GetQuery("SELECT * FROM departments WHERE deptid = @id", "departments", P("@id", cid))
-        If ds.Tables("departments").Rows.Count = 0 Then Exit Sub
-
-        txtdeptid.Text = ds.Tables("departments").Rows(0).Item("deptid").ToString
-        txtdeptname.Text = ds.Tables("departments").Rows(0).Item("deptname").ToString
-        txtdepthead.Text = ds.Tables("departments").Rows(0).Item("depthead").ToString
-        txtphonenum.Text = ds.Tables("departments").Rows(0).Item("phonenum").ToString
-        cmbofficelocation.Text = ds.Tables("departments").Rows(0).Item("officelocation").ToString
-
-        btnupdate.Enabled = True
-        btndelete.Enabled = True
+        If deptview.SelectedItems.Count = 0 Then Exit Sub
+        OpenDepartment(CInt(deptview.SelectedItems(0).SubItems(0).Text))
     End Sub
 
     Private Sub btndelete_Click_1(sender As Object, e As EventArgs) Handles btndelete.Click
@@ -157,37 +103,10 @@
         End Try
 
         fill()
-        clearfields()
         cid = Nothing
-        disablebuttons()
+        btnupdate.Enabled = False
+        btndelete.Enabled = False
         Toast.Notify("Department deleted successfully!")
-    End Sub
-
-    Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click
-        If updating Then
-            If MsgBox("Are you sure you want to cancel updating department information?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Cancel") = MsgBoxResult.Yes Then
-                updating = False
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                cid = Nothing
-            End If
-        ElseIf adding Then
-            If MsgBox("Are you sure you want to cancel adding new department information?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Cancel") = MsgBoxResult.Yes Then
-                adding = False
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                cid = Nothing
-            End If
-        Else
-            cid = Nothing
-            adding = False
-            updating = False
-            disablebuttons()
-            clearfields()
-            pnlinput.Enabled = False
-        End If
     End Sub
 
 End Class

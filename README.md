@@ -1,7 +1,7 @@
 <h1 align="center">simpleCRUD</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.0-03658C?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-0.5.0-03658C?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/status-complete-1A7F37?style=flat-square" alt="status">
   <img src="https://img.shields.io/badge/VB.NET-Windows_Forms-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="VB.NET">
   <img src="https://img.shields.io/badge/.NET_Framework-4.8.1-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET Framework">
@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <b>Download v0.4.0:</b>
-  <a href="https://github.com/nncast/vb.net-simple-crud/releases/download/v0.4.0/simpleCRUD-v0.4.0-Windows.zip">Windows (.zip)</a> ·
-  <a href="https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.4.0.zip">Source (.zip)</a> ·
+  <b>Download v0.5.0:</b>
+  <a href="https://github.com/nncast/vb.net-simple-crud/releases/download/v0.5.0/simpleCRUD-v0.5.0-Windows.zip">Windows (.zip)</a> ·
+  <a href="https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.5.0.zip">Source (.zip)</a> ·
   <a href="https://www.youtube.com/watch?v=6MIb-sQymHw">Preview Video</a> |
   <a href="https://github.com/nncast/vb.net-simple-crud/releases">All releases</a>
 </p>
@@ -20,7 +20,7 @@
 **simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using either a SQLite or a MySQL database. Out of the box there is no database server to install and nothing to configure: the app creates its own database file the first time it runs. One setting switches it to MySQL for anyone who wants a server. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
 It is intended as a learning resource or starter template for developers building Windows Forms applications with database integration.
 
-> **Current version: v0.4.0** — the five forms no longer hold their own SQL: saves and deletes go through one logic module that runs each in a transaction and refuses bad input with a message you can read, and every one of them leaves a line in a new Activity log, reachable from any form. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
+> **Current version: v0.5.0** — adding and editing happen in a dialog now, so each form is its list and nothing else, and the list has the whole window. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
 
 <p align="center">
   <img src="assets/screenshots/classrooms.png" width="400" alt="Classrooms form"/>
@@ -28,6 +28,9 @@ It is intended as a learning resource or starter template for developers buildin
   <img src="assets/screenshots/instructors.png" width="400" alt="Instructors form"/>
   <img src="assets/screenshots/schedules.png" width="400" alt="Schedules form"/>
     <img src="assets/screenshots/departments.png" width="400" alt="Departments form"/>
+  <br/>
+  <img src="assets/screenshots/dialog-department.png" width="260" alt="The dialog that adds or edits a department"/>
+  <img src="assets/screenshots/dialog-schedule.png" width="260" alt="The dialog that adds or edits a schedule"/>
 </p>
 
 ## Features
@@ -42,11 +45,12 @@ It is intended as a learning resource or starter template for developers buildin
 
 Every form works the same way:
 
-- **New** → fill in the fields → **Save** to add a record (all fields are required)
-- **Double-click** a row in the list to load it, then **Update** → **Save**, or **Delete**
-- **Cancel** discards the current add/edit
-- Every action asks for confirmation first
-- Records are displayed in a `ListView`
+- The form itself is the list of records, and nothing else
+- **New** opens a dialog with the fields blank → **Save** adds the record
+- **Update**, or a **double-click** on a row, opens the same dialog on that record
+- **Cancel**, Esc, or closing the dialog discards the edit and changes nothing
+- **Delete** asks first, and says what is in the way when something still points at the record
+- **Activity log** shows every save and delete, newest first
 
 ## Development environment
 
@@ -79,6 +83,7 @@ simpleCRUD/
     Instructors.vb          Instructors CRUD form
     Schedules.vb            Schedules CRUD form (startup form)
     RecordsLogic.vb         Where the rules live: every save and delete, one transaction each, refusals as plain sentences
+    Dlg*.vb                 One dialog per record type: takes an id (0 to add) and answers with its DialogResult
     ActivityLog.vb          Writes the audit trail; creates its table on first use
     ActivityLogForm.vb      Read-only view of the trail, opened from any form
     *.Designer.vb / *.resx  Form layouts
@@ -162,14 +167,14 @@ No database server is required unless you choose MySQL.
 
 **Windows build (no Visual Studio needed)**
 
-1. Download [`simpleCRUD-v0.4.0-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.4.0/simpleCRUD-v0.4.0-Windows.zip) from the [v0.4.0 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.4.0) and extract it.
+1. Download [`simpleCRUD-v0.5.0-Windows.zip`](https://github.com/nncast/vb.net-simple-crud/releases/download/v0.5.0/simpleCRUD-v0.5.0-Windows.zip) from the [v0.5.0 release](https://github.com/nncast/vb.net-simple-crud/releases/tag/v0.5.0) and extract it.
 2. Run `simpleCRUD.exe`.
 
 That is the whole setup. On the first run the app creates `dbstudent.db` next to the exe, with the tables and a couple of sample rows already in it. To keep the database somewhere else, such as a shared folder, open `simpleCRUD.exe.config` in Notepad and put a full path in the `SQLite` connection string's `Data Source`. To use a MySQL server instead, see [Choosing SQLite or MySQL](#choosing-sqlite-or-mysql).
 
 **From source**
 
-1. Clone the repository, or download the [source .zip](https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.4.0.zip).
+1. Clone the repository, or download the [source .zip](https://github.com/nncast/vb.net-simple-crud/archive/refs/tags/v0.5.0.zip).
    ```bash
    git clone https://github.com/nncast/vb.net-simple-crud.git
    ```
