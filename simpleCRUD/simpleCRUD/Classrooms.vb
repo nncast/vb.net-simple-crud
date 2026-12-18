@@ -75,6 +75,12 @@
         Return True
     End Function
 
+    Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
+        Using log As New ActivityLogForm()
+            log.ShowDialog(Me)
+        End Using
+    End Sub
+
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
         clearfields()
@@ -97,32 +103,26 @@
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
         If Not validfields() Then Exit Sub
 
-        If adding Then
-            If SetQuery("INSERT INTO classrooms (bldgname, roomnum, capacity, equipment) VALUES (@bldgname, @roomnum, @capacity, @equipment)",
-                        P("@bldgname", cmbbldgname.Text.Trim), P("@roomnum", txtroomnum.Text.Trim),
-                        P("@capacity", CInt(txtcapacity.Text.Trim)), P("@equipment", txtequipment.Text.Trim)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                Toast.Notify("Classroom added successfully!")
-            End If
-        ElseIf updating Then
-            If SetQuery("UPDATE classrooms SET bldgname = @bldgname, roomnum = @roomnum, capacity = @capacity, equipment = @equipment WHERE classid = @id",
-                        P("@bldgname", cmbbldgname.Text.Trim), P("@roomnum", txtroomnum.Text.Trim),
-                        P("@capacity", CInt(txtcapacity.Text.Trim)), P("@equipment", txtequipment.Text.Trim), P("@id", cid)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                cid = Nothing
-                Toast.Notify("Classroom updated successfully!")
-            End If
-        End If
+        Try
+            RecordsLogic.SaveClassroom(If(adding, 0, cid), cmbbldgname.Text.Trim, txtroomnum.Text.Trim,
+                                       CInt(txtcapacity.Text.Trim), txtequipment.Text.Trim)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not save the classroom: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        Dim message As String = If(adding, "Classroom added successfully!", "Classroom updated successfully!")
+        fill()
+        disablebuttons()
+        clearfields()
+        pnlinput.Enabled = False
+        adding = False
+        updating = False
+        cid = Nothing
+        Toast.Notify(message)
     End Sub
 
     Private Sub classview_DoubleClick(sender As Object, e As EventArgs) Handles classview.DoubleClick
@@ -145,19 +145,26 @@
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
             MsgBox("Select a classroom to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
-        ElseIf Lookup.BlockDelete(cid, "classroom", "schedules|classid|scheduled class|scheduled classes") Then
-            ' A scheduled class meets in this room, so it has to stay.
-        Else
-            If MsgBox("Are you sure you want to delete this classroom?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
-                If SetQuery("DELETE FROM classrooms WHERE classid = @id", P("@id", cid)) Then
-                    fill()
-                    clearfields()
-                    cid = Nothing
-                    disablebuttons()
-                    Toast.Notify("Classroom deleted successfully!")
-                End If
-            End If
+            Exit Sub
         End If
+
+        If MsgBox("Are you sure you want to delete this classroom?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") <> MsgBoxResult.Yes Then Exit Sub
+
+        Try
+            RecordsLogic.DeleteClassroom(cid)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Delete")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not delete the classroom: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        fill()
+        clearfields()
+        cid = Nothing
+        disablebuttons()
+        Toast.Notify("Classroom deleted successfully!")
     End Sub
 
     Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click

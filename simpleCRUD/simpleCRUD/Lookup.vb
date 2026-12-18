@@ -121,16 +121,5 @@ Module Lookup
         Return ""
     End Function
 
-    ' Runs the checks and, when something points at this record, explains why
-    ' it cannot go. Returns True when the delete is blocked.
-    Public Function BlockDelete(id As Integer, noun As String, ParamArray checks() As String) As Boolean
-        Dim blocker As String = FirstBlocker(id, checks)
-        If blocker = "" Then Return False
-
-        MsgBox("This " & noun & " still has " & blocker & " attached to it." & vbCrLf & vbCrLf &
-               "Delete or reassign those first, so no record is left pointing at something that no longer exists.",
-               MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Still in use")
-        Return True
-    End Function
 
 End Module

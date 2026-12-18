@@ -44,6 +44,7 @@ Partial Class Classrooms
         Me.lblidcaption = New System.Windows.Forms.Label()
         Me.txtclassid = New System.Windows.Forms.Label()
         Me.btnnew = New System.Windows.Forms.Button()
+        Me.btnactivitylog = New System.Windows.Forms.Button()
         Me.btnupdate = New System.Windows.Forms.Button()
         Me.btndelete = New System.Windows.Forms.Button()
         Me.btncancel = New System.Windows.Forms.Button()
@@ -353,6 +354,21 @@ Partial Class Classrooms
         Me.btnsave.Text = "Save"
         Me.btnsave.UseVisualStyleBackColor = False
         '
+        'btnactivitylog
+        '
+        Me.btnactivitylog.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
+        Me.btnactivitylog.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.btnactivitylog.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(3, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(140, Byte), Integer))
+        Me.btnactivitylog.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnactivitylog.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnactivitylog.ForeColor = System.Drawing.Color.FromArgb(CType(CType(3, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(140, Byte), Integer))
+        Me.btnactivitylog.Location = New System.Drawing.Point(360, 502)
+        Me.btnactivitylog.Name = "btnactivitylog"
+        Me.btnactivitylog.Size = New System.Drawing.Size(116, 38)
+        Me.btnactivitylog.TabIndex = 13
+        Me.btnactivitylog.Text = "Activity log"
+        Me.btnactivitylog.UseVisualStyleBackColor = False
+        '
         'Classrooms
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 17.0!)
@@ -365,6 +381,7 @@ Partial Class Classrooms
         Me.Controls.Add(Me.classview)
         Me.Controls.Add(Me.pnlinput)
         Me.Controls.Add(Me.btnnew)
+        Me.Controls.Add(Me.btnactivitylog)
         Me.Controls.Add(Me.btnupdate)
         Me.Controls.Add(Me.btndelete)
         Me.Controls.Add(Me.btncancel)
@@ -407,6 +424,7 @@ Partial Class Classrooms
     Friend WithEvents txtequipment As System.Windows.Forms.TextBox
     Friend WithEvents lblidcaption As System.Windows.Forms.Label
     Friend WithEvents txtclassid As System.Windows.Forms.Label
+    Friend WithEvents btnactivitylog As System.Windows.Forms.Button
     Friend WithEvents btnnew As System.Windows.Forms.Button
     Friend WithEvents btnupdate As System.Windows.Forms.Button
     Friend WithEvents btndelete As System.Windows.Forms.Button

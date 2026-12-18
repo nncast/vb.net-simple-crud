@@ -86,15 +86,12 @@
         Return True
     End Function
 
-    ' True for an address like name@example.com.
-    Private Function IsValidEmail(email As String) As Boolean
-        If email.Contains(" ") OrElse Not email.Contains("@") Then Return False
-        Try
-            Return New Net.Mail.MailAddress(email).Address = email
-        Catch ex As FormatException
-            Return False
-        End Try
-    End Function
+
+    Private Sub btnactivitylog_Click(sender As Object, e As EventArgs) Handles btnactivitylog.Click
+        Using log As New ActivityLogForm()
+            log.ShowDialog(Me)
+        End Using
+    End Sub
 
     Private Sub btnnew_Click(sender As Object, e As EventArgs) Handles btnnew.Click
         enablebuttons()
@@ -118,32 +115,26 @@
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
         If Not validfields() Then Exit Sub
 
-        If adding Then
-            If SetQuery("INSERT INTO instructors (deptid, fname, lname, email) VALUES (@deptid, @fname, @lname, @email)",
-                        P("@deptid", Lookup.SelectedId(cmbdept)), P("@fname", txtfname.Text.Trim),
-                        P("@lname", txtlname.Text.Trim), P("@email", txtemail.Text.Trim)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                Toast.Notify("Instructor added successfully!")
-            End If
-        ElseIf updating Then
-            If SetQuery("UPDATE instructors SET deptid = @deptid, fname = @fname, lname = @lname, email = @email WHERE instrid = @id",
-                        P("@deptid", Lookup.SelectedId(cmbdept)),
-                        P("@fname", txtfname.Text.Trim), P("@lname", txtlname.Text.Trim), P("@email", txtemail.Text.Trim), P("@id", cid)) Then
-                fill()
-                disablebuttons()
-                clearfields()
-                pnlinput.Enabled = False
-                adding = False
-                updating = False
-                cid = Nothing
-                Toast.Notify("Instructor updated successfully!")
-            End If
-        End If
+        Try
+            RecordsLogic.SaveInstructor(If(adding, 0, cid), Lookup.SelectedId(cmbdept), txtfname.Text.Trim,
+                                        txtlname.Text.Trim, txtemail.Text.Trim)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not save the instructor: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        Dim message As String = If(adding, "Instructor added successfully!", "Instructor updated successfully!")
+        fill()
+        disablebuttons()
+        clearfields()
+        pnlinput.Enabled = False
+        adding = False
+        updating = False
+        cid = Nothing
+        Toast.Notify(message)
     End Sub
 
     Private Sub insview_DoubleClick(sender As Object, e As EventArgs) Handles insview.DoubleClick
@@ -166,20 +157,27 @@
 
     Private Sub btndelete_Click(sender As Object, e As EventArgs) Handles btndelete.Click
         If cid = Nothing Then
-            MsgBox("Select an instructor to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
-        ElseIf Lookup.BlockDelete(cid, "instructor", "schedules|instrid|scheduled class|scheduled classes") Then
-            ' A scheduled class points at this instructor, so it has to stay.
-        Else
-            If MsgBox("Are you sure you want to delete this instructor?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") = MsgBoxResult.Yes Then
-                If SetQuery("DELETE FROM instructors WHERE instrid = @id", P("@id", cid)) Then
-                    fill()
-                    clearfields()
-                    cid = Nothing
-                    disablebuttons()
-                    Toast.Notify("Instructor deleted successfully!")
-                End If
-            End If
+            MsgBox("Select a instructor to delete.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "No Selection")
+            Exit Sub
         End If
+
+        If MsgBox("Are you sure you want to delete this instructor?", MsgBoxStyle.Question + MsgBoxStyle.YesNo, "Confirm Delete") <> MsgBoxResult.Yes Then Exit Sub
+
+        Try
+            RecordsLogic.DeleteInstructor(cid)
+        Catch ex As ApplicationException
+            MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Delete")
+            Exit Sub
+        Catch ex As Exception
+            MsgBox("Could not delete the instructor: " & ex.Message, MsgBoxStyle.Critical, "Error")
+            Exit Sub
+        End Try
+
+        fill()
+        clearfields()
+        cid = Nothing
+        disablebuttons()
+        Toast.Notify("Instructor deleted successfully!")
     End Sub
 
     Private Sub btncancel_Click(sender As Object, e As EventArgs) Handles btncancel.Click

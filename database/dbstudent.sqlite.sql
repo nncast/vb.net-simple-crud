@@ -171,6 +171,27 @@ CREATE INDEX idx_schedules_courseid ON schedules (courseid);
 CREATE INDEX idx_schedules_instrid  ON schedules (instrid);
 CREATE INDEX idx_schedules_classid  ON schedules (classid);
 
+-- ----------------------------------------------------------------------------
+--  activitylog
+--    The audit trail. Every save and delete that goes through RecordsLogic
+--    writes one line here, inside that operation's transaction: a save that
+--    rolls back takes its line with it. Nobody signs in to this app, so a
+--    line records what happened and when, not who. Read it from the Activity
+--    log button on any form.
+--
+--    The app creates this table itself if it is missing, so an existing
+--    database keeps working without anyone running a script.
+-- ----------------------------------------------------------------------------
+CREATE TABLE activitylog (
+  logid    INTEGER PRIMARY KEY AUTOINCREMENT,
+  module   TEXT    NOT NULL,
+  action   TEXT    NOT NULL,
+  recordid INTEGER,
+  loggedat TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX idx_activitylog_loggedat ON activitylog (loggedat);
+
 -- ============================================================================
 --  Seed data -- a few sample rows so each form's list isn't empty on first
 --  run. Values match the forms' combo box options. Safe to delete, as long as
