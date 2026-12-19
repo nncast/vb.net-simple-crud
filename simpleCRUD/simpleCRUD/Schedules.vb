@@ -8,6 +8,7 @@
     ' is the id of a real course, instructor and classroom.
 
     Private Sub Schedules_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AppIcon.Hook()
         Connect()
 
         fill()
