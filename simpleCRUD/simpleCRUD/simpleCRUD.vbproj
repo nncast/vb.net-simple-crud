@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <StartupObject>simpleCRUD.My.MyApplication</StartupObject>
     <RootNamespace>simpleCRUD</RootNamespace>
+    <ApplicationIcon>simplecrud.ico</ApplicationIcon>
     <AssemblyName>simpleCRUD</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
@@ -90,6 +91,7 @@
     <Compile Include="Classrooms.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="AppIcon.vb" />
     <Compile Include="Conn.vb" />
     <Compile Include="Lookup.vb" />
     <Compile Include="Ui.vb" />
@@ -242,4 +244,7 @@
   <Target Name="AfterBuild">
   </Target>
   -->
+  <ItemGroup>
+    <EmbeddedResource Include="simplecrud.ico" />
+  </ItemGroup>
 </Project>
