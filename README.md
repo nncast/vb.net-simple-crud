@@ -20,7 +20,7 @@
 **simpleCRUD** is a lightweight desktop application built with VB.NET, demonstrating basic Create, Read, Update, and Delete (CRUD) operations using either a SQLite or a MySQL database. Out of the box there is no database server to install and nothing to configure: the app creates its own database file the first time it runs. One setting switches it to MySQL for anyone who wants a server. It manages basic school records — **Classrooms, Courses, Departments, Instructors and Schedules** — each in its own form.
 It is intended as a learning resource or starter template for developers building Windows Forms applications with database integration.
 
-> **Current version: v0.6.0**. New fields and buttons, and each mistake is explained under its field. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
+> **Current version: v0.6.0**. New fields and buttons that explain missing and wrong values right under the field. See [Releases](https://github.com/nncast/vb.net-simple-crud/releases) for what changed in each version.
 
 <p align="center">
   <img src="assets/screenshots/classrooms.png" width="400" alt="Classrooms form"/>
@@ -49,7 +49,7 @@ Every form works the same way:
 - **New** opens a dialog with the fields blank → **Save** adds the record
 - **Update**, or a **double-click** on a row, opens the same dialog on that record
 - **Cancel**, Esc, or closing the dialog discards the edit and changes nothing
-- A mistake is explained right under the field it is in, and what you typed stays
+- Missing and wrong values are explained right under their field, and what you typed stays
 - **Delete** asks first, and says what is in the way when something still points at the record
 - **Activity log** shows every save and delete, newest first
 
