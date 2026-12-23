@@ -11,7 +11,6 @@
 
         ' Keep a switched-off button's caption legible: Windows greys it out
         ' whatever ForeColor says.
-        Ui.TrackEnabled(btnnew, btnupdate, btndelete, btnactivitylog)
 
         btnnew.Enabled = True
         btnupdate.Enabled = False

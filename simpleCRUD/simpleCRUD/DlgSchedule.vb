@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one schedule.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -49,14 +51,7 @@ Public Class DlgSchedule
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Lookup.AllChosen(cmbcourse, cmbinstructor, cmbclassroom) Then Return False
-
-        If cmbdayofweek.Text.Trim = "" Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Return False
-        End If
-
-        Return True
+        Return SashField.AllFilled(cmbcourse, cmbinstructor, cmbclassroom, cmbdayofweek, dtptimeslot)
     End Function
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click

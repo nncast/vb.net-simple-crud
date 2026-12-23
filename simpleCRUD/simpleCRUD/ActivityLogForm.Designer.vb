@@ -28,7 +28,7 @@ Partial Class ActivityLogForm
         Me.colwhen = New System.Windows.Forms.ColumnHeader()
         Me.lblsearch = New System.Windows.Forms.Label()
         Me.txtsearch = New System.Windows.Forms.TextBox()
-        Me.btnclose = New System.Windows.Forms.Button()
+        Me.btnclose = New Sash.UI.Controls.SashButton()
         Me.pnlheader.SuspendLayout()
         Me.SuspendLayout()
         '
@@ -134,17 +134,12 @@ Partial Class ActivityLogForm
         'btnclose
         '
         Me.btnclose.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.btnclose.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer), CType(CType(255, Byte), Integer))
-        Me.btnclose.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(3, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(140, Byte), Integer))
-        Me.btnclose.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnclose.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnclose.ForeColor = System.Drawing.Color.FromArgb(CType(CType(3, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(140, Byte), Integer))
         Me.btnclose.Location = New System.Drawing.Point(772, 456)
         Me.btnclose.Name = "btnclose"
         Me.btnclose.Size = New System.Drawing.Size(104, 38)
         Me.btnclose.TabIndex = 2
         Me.btnclose.Text = "Close"
-        Me.btnclose.UseVisualStyleBackColor = False
+        Me.btnclose.Variant = Sash.UI.Controls.SashButtonVariant.Secondary
         '
         'ActivityLogForm
         '
@@ -182,5 +177,5 @@ Partial Class ActivityLogForm
     Friend WithEvents colwhen As System.Windows.Forms.ColumnHeader
     Friend WithEvents lblsearch As System.Windows.Forms.Label
     Friend WithEvents txtsearch As System.Windows.Forms.TextBox
-    Friend WithEvents btnclose As System.Windows.Forms.Button
+    Friend WithEvents btnclose As Sash.UI.Controls.SashButton
 End Class
