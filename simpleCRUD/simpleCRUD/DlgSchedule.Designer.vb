@@ -25,8 +25,7 @@ Partial Class DlgSchedule
         Me.cmbinstructor = New Sash.UI.Controls.SashComboBox()
         Me.cmbclassroom = New Sash.UI.Controls.SashComboBox()
         Me.cmbdayofweek = New Sash.UI.Controls.SashComboBox()
-        Me.lbldtptimeslot = New System.Windows.Forms.Label()
-        Me.dtptimeslot = New System.Windows.Forms.DateTimePicker()
+        Me.dtptimeslot = New Sash.UI.Controls.SashTimeBox()
         Me.lblidcaption = New System.Windows.Forms.Label()
         Me.txtschedid = New System.Windows.Forms.Label()
         Me.pnlheader.SuspendLayout()
@@ -86,22 +85,13 @@ Partial Class DlgSchedule
         Me.cmbdayofweek.Size = New System.Drawing.Size(328, 76)
         Me.cmbdayofweek.TabIndex = 5
         '
-        'lbldtptimeslot
-        '
-        Me.lbldtptimeslot.AutoSize = True
-        Me.lbldtptimeslot.Location = New System.Drawing.Point(17, 408)
-        Me.lbldtptimeslot.Name = "lbldtptimeslot"
-        Me.lbldtptimeslot.TabIndex = 0
-        Me.lbldtptimeslot.Text = "Time slot"
-        '
         'dtptimeslot
         '
-        Me.dtptimeslot.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.dtptimeslot.Format = System.Windows.Forms.DateTimePickerFormat.Time
-        Me.dtptimeslot.Location = New System.Drawing.Point(20, 431)
+        Me.dtptimeslot.Format = "T"
+        Me.dtptimeslot.LabelText = "Time slot"
+        Me.dtptimeslot.Location = New System.Drawing.Point(20, 408)
         Me.dtptimeslot.Name = "dtptimeslot"
-        Me.dtptimeslot.ShowUpDown = True
-        Me.dtptimeslot.Size = New System.Drawing.Size(328, 25)
+        Me.dtptimeslot.Size = New System.Drawing.Size(328, 76)
         Me.dtptimeslot.TabIndex = 6
         '
         'lblidcaption
@@ -131,7 +121,6 @@ Partial Class DlgSchedule
         Me.cmbclassroom.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cmbdayofweek.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.dtptimeslot.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.lbldtptimeslot.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.lblidcaption.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         Me.txtschedid.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left), System.Windows.Forms.AnchorStyles)
         '
@@ -169,7 +158,6 @@ Partial Class DlgSchedule
         Me.Controls.Add(Me.cmbinstructor)
         Me.Controls.Add(Me.cmbclassroom)
         Me.Controls.Add(Me.cmbdayofweek)
-        Me.Controls.Add(Me.lbldtptimeslot)
         Me.Controls.Add(Me.dtptimeslot)
         Me.Controls.Add(Me.lblidcaption)
         Me.Controls.Add(Me.txtschedid)
@@ -197,8 +185,7 @@ Partial Class DlgSchedule
     Friend WithEvents cmbinstructor As Sash.UI.Controls.SashComboBox
     Friend WithEvents cmbclassroom As Sash.UI.Controls.SashComboBox
     Friend WithEvents cmbdayofweek As Sash.UI.Controls.SashComboBox
-    Friend WithEvents lbldtptimeslot As System.Windows.Forms.Label
-    Friend WithEvents dtptimeslot As System.Windows.Forms.DateTimePicker
+    Friend WithEvents dtptimeslot As Sash.UI.Controls.SashTimeBox
     Friend WithEvents lblidcaption As System.Windows.Forms.Label
     Friend WithEvents txtschedid As System.Windows.Forms.Label
 End Class
