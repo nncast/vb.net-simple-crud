@@ -5,62 +5,95 @@
 ' maximised window would leave a band of empty grey after the last column.
 ' FillWith gives that leftover space to one column, chosen per form.
 '
-' Buttons: TrackEnabled keeps a switched-off button's caption readable.
+' Colours: UseTheme gives the Sash.UI controls this app's palette.
+'
+' Checking: AllFilled and Refuse show what is wrong under the field itself.
 
 Imports System.Drawing
 Imports System.Windows.Forms
+Imports Sash.UI.Controls
+Imports Sash.UI.Theming
 
 Module Ui
 
+    ' ------------------------------------------------------------------
+    '  Colours
+    ' ------------------------------------------------------------------
+    ' The app's own palette, handed to the Sash.UI controls. They read it as they
+    ' are created, so this runs before the first form does (ApplicationEvents.vb).
+    ' SashTheme.Validate lists any pair here that is too faint to read.
+    Public Sub UseTheme()
+        SashTheme.Current = New SashTheme() With {
+            .Page = Color.FromArgb(247, 246, 244),
+            .Surface = Color.White,
+            .SurfaceBorder = Color.FromArgb(224, 220, 214),
+            .Ink = Color.FromArgb(42, 40, 38),
+            .InkMuted = Color.FromArgb(87, 83, 78),
+            .Accent = Color.FromArgb(3, 101, 140),
+            .AccentHover = Color.FromArgb(2, 84, 117),
+            .AccentPressed = Color.FromArgb(2, 66, 92),
+            .AccentSubtle = Color.FromArgb(231, 242, 247),
+            .OnAccent = Color.White,
+            .Danger = Color.FromArgb(164, 35, 26),
+            .DangerHover = Color.FromArgb(139, 29, 21),
+            .DangerPressed = Color.FromArgb(113, 23, 17),
+            .Outline = Color.FromArgb(124, 119, 113),
+            .OutlineFocus = Color.FromArgb(3, 101, 140),
+            .Disabled = Color.FromArgb(236, 234, 230),
+            .DisabledInk = Color.FromArgb(95, 91, 86)}
+    End Sub
+
+    ' ------------------------------------------------------------------
+    '  Checking a dialog's fields
+    ' ------------------------------------------------------------------
+
+    ' True when every one of these fields has something in it. Each one that does
+    ' not says so underneath itself, and the cursor goes to the first.
+    Public Function AllFilled(ParamArray fields() As SashField) As Boolean
+        Dim first As SashField = Nothing
+        For Each field As SashField In fields
+            If field.Text.Trim() = "" Then
+                Mark(field, "This is required.")
+                If first Is Nothing Then first = field
+            Else
+                field.ErrorText = ""
+            End If
+        Next
+        If first IsNot Nothing Then first.Focus()
+        Return first Is Nothing
+    End Function
+
+    ' Says what is wrong under one field and puts the cursor there. Always False,
+    ' so a check can end with "Return Ui.Refuse(...)".
+    Public Function Refuse(field As SashField, message As String) As Boolean
+        Mark(field, message)
+        field.Focus()
+        Return False
+    End Function
+
+    ' The message goes away as soon as the field is changed. A list needs its own
+    ' event: picking an entry does not raise TextChanged.
+    Private Sub Mark(field As SashField, message As String)
+        field.ErrorText = message
+        RemoveHandler field.TextChanged, AddressOf ClearMark
+        AddHandler field.TextChanged, AddressOf ClearMark
+
+        Dim list As SashComboBox = TryCast(field, SashComboBox)
+        If list Is Nothing Then Return
+        RemoveHandler list.SelectedIndexChanged, AddressOf ClearMark
+        AddHandler list.SelectedIndexChanged, AddressOf ClearMark
+    End Sub
+
+    Private Sub ClearMark(sender As Object, e As EventArgs)
+        DirectCast(sender, SashField).ErrorText = ""
+    End Sub
+
+    ' ------------------------------------------------------------------
+    '  Lists that fill their width
+    ' ------------------------------------------------------------------
+
     ' Column index that soaks up the spare width, per list. Set by FillWith.
     Private ReadOnly fillColumn As New Dictionary(Of ListView, Integer)
-
-    ' ------------------------------------------------------------------
-    '  Buttons that stay readable when they are switched off
-    ' ------------------------------------------------------------------
-    ' Windows draws a disabled button's caption in grey whatever ForeColor
-    ' says. On the filled blue Save button that grey was all but invisible, so
-    ' a disabled button drops its fill and keeps only a grey outline: the
-    ' caption then sits on white, where it reads clearly while still looking
-    ' switched off.
-
-    Private ReadOnly accent As Color = Color.FromArgb(3, 101, 140)
-    Private ReadOnly disabledLine As Color = Color.FromArgb(201, 197, 192)
-
-    ' Remembers how each button looks when it is live.
-    Private ReadOnly liveFill As New Dictionary(Of Button, Color)
-    Private ReadOnly liveText As New Dictionary(Of Button, Color)
-    Private ReadOnly liveLine As New Dictionary(Of Button, Color)
-
-    ' Call once from the form's Load, passing every button on it.
-    Public Sub TrackEnabled(ParamArray buttons() As Button)
-        For Each b As Button In buttons
-            liveFill(b) = b.BackColor
-            liveText(b) = b.ForeColor
-            liveLine(b) = b.FlatAppearance.BorderColor
-            AddHandler b.EnabledChanged, AddressOf ButtonEnabledChanged
-            Repaint(b)
-        Next
-    End Sub
-
-    Private Sub ButtonEnabledChanged(sender As Object, e As EventArgs)
-        Repaint(DirectCast(sender, Button))
-    End Sub
-
-    Private Sub Repaint(b As Button)
-        If Not liveFill.ContainsKey(b) Then Return
-
-        If b.Enabled Then
-            b.BackColor = liveFill(b)
-            b.ForeColor = liveText(b)
-            b.FlatAppearance.BorderColor = liveLine(b)
-        Else
-            ' White behind the grey caption, and an outline that no longer
-            ' suggests the button can be pressed.
-            b.BackColor = Color.White
-            b.FlatAppearance.BorderColor = disabledLine
-        End If
-    End Sub
 
     ' Makes columnIndex of this list grow and shrink with the list, so the
     ' columns always span its full width. Call once, from the form's Load.

@@ -49,14 +49,7 @@ Public Class DlgSchedule
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Lookup.AllChosen(cmbcourse, cmbinstructor, cmbclassroom) Then Return False
-
-        If cmbdayofweek.Text.Trim = "" Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Return False
-        End If
-
-        Return True
+        Return Ui.AllFilled(cmbcourse, cmbinstructor, cmbclassroom, cmbdayofweek)
     End Function
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click

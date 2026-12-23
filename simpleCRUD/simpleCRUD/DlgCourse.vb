@@ -46,16 +46,10 @@ Public Class DlgCourse
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If txtcoursename.Text.Trim = "" Or cmbcoursetype.Text.Trim = "" Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Return False
-        End If
-
-        If Not Lookup.AllChosen(cmbdept) Then Return False
+        If Not Ui.AllFilled(txtcoursename, cmbdept, cmbcoursetype) Then Return False
 
         If numcredits.Value <= 0 Then
-            MsgBox("Credits must be greater than zero.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Validation Error")
-            Return False
+            Return Ui.Refuse(numcredits, "Credits must be above zero.")
         End If
 
         Return True

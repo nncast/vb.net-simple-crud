@@ -7,6 +7,7 @@
 ' with each other, instead of storing a typed-in name that nothing checks.
 
 Imports System.Windows.Forms
+Imports Sash.UI.Controls
 
 ' One row of a lookup list: the id that gets stored, and the text shown.
 Public Class LookupItem
@@ -31,7 +32,7 @@ Module Lookup
     ' like "Cruz, Ana" is built here from two plain columns rather than in the
     ' query, where SQLite's || means "join text" and MySQL's || means "or".
     ' Any previous contents are replaced.
-    Public Sub Fill(box As ComboBox, cacheName As String, query As String, Optional separator As String = " ")
+    Public Sub Fill(box As SashComboBox, cacheName As String, query As String, Optional separator As String = " ")
         GetQuery(query, cacheName)
 
         box.Items.Clear()
@@ -46,7 +47,7 @@ Module Lookup
     End Sub
 
     ' The id behind the current choice, or 0 when nothing is chosen.
-    Public Function SelectedId(box As ComboBox) As Integer
+    Public Function SelectedId(box As SashComboBox) As Integer
         Dim item As LookupItem = TryCast(box.SelectedItem, LookupItem)
         If item Is Nothing Then Return 0
         Return item.Id
@@ -54,7 +55,7 @@ Module Lookup
 
     ' Picks the entry with this id, or clears the box when the id is not in the
     ' list (the record it pointed at was deleted, say).
-    Public Sub SelectById(box As ComboBox, id As Integer)
+    Public Sub SelectById(box As SashComboBox, id As Integer)
         For i As Integer = 0 To box.Items.Count - 1
             Dim item As LookupItem = TryCast(box.Items(i), LookupItem)
             If item IsNot Nothing AndAlso item.Id = id Then
@@ -65,23 +66,10 @@ Module Lookup
         box.SelectedIndex = -1
     End Sub
 
-    ' True when every one of these boxes has a choice. When one does not, it
-    ' says which, and puts the cursor there.
-    Public Function AllChosen(ParamArray boxes() As ComboBox) As Boolean
-        For Each box As ComboBox In boxes
-            If SelectedId(box) = 0 Then
-                MsgBox("Choose a value for every list before saving.", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-                box.Focus()
-                Return False
-            End If
-        Next
-        Return True
-    End Function
-
     ' True when a lookup has nothing to choose from, with a sentence saying
     ' what has to be created first. Used when a form opens, so the user is not
     ' left wondering why an empty list will not let them save.
-    Public Function WarnIfEmpty(box As ComboBox, whatIsMissing As String, createdWhere As String) As Boolean
+    Public Function WarnIfEmpty(box As SashComboBox, whatIsMissing As String, createdWhere As String) As Boolean
         If box.Items.Count > 0 Then Return False
 
         MsgBox("There are no " & whatIsMissing & " yet, and every record here needs one." & vbCrLf & vbCrLf &

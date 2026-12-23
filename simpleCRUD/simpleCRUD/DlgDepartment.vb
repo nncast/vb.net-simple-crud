@@ -41,13 +41,18 @@ Public Class DlgDepartment
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        ' An empty masked box still returns its "-" literal, so check MaskCompleted.
-        If txtdeptname.Text.Trim = "" Or txtdepthead.Text.Trim = "" Or cmbofficelocation.Text.Trim = "" Or Not txtphonenum.MaskCompleted Then
-            MsgBox("All fields are required!", MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Missing Information")
-            Return False
-        End If
+        If Not Ui.AllFilled(txtdeptname, txtdepthead, txtphonenum, cmbofficelocation) Then Return False
+        If PhoneNumber() = "" Then Return Ui.Refuse(txtphonenum, "Enter 7 digits, like 123-4567.")
 
         Return True
+    End Function
+
+    ' What was typed, as 000-0000 whether or not the dash was typed, or "" when
+    ' it is not seven digits.
+    Private Function PhoneNumber() As String
+        Dim digits As String = txtphonenum.Text.Replace("-", "").Replace(" ", "")
+        If Not digits Like "#######" Then Return ""
+        Return digits.Substring(0, 3) & "-" & digits.Substring(3)
     End Function
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click
@@ -55,7 +60,7 @@ Public Class DlgDepartment
 
         Try
         RecordsLogic.SaveDepartment(RecordID, txtdeptname.Text.Trim, txtdepthead.Text.Trim,
-                                    txtphonenum.Text.Trim, cmbofficelocation.Text.Trim)
+                                    PhoneNumber(), cmbofficelocation.Text.Trim)
         Catch ex As ApplicationException
             MsgBox(ex.Message, MsgBoxStyle.Information + MsgBoxStyle.OkOnly, "Cannot Save")
             Exit Sub
