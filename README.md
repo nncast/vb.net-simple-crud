@@ -38,10 +38,10 @@ It is intended as a learning resource or starter template for developers buildin
 | Module | Fields | Notes |
 | --- | --- | --- |
 | **Classrooms** | Building name, room number, capacity, equipment | Building picked from Building A–E |
-| **Courses** | Course name, credits, course type | Credits via number spinner; type is Core / Elective |
+| **Courses** | Course name, credits, course type | Credits with minus and plus buttons; type is Core / Elective |
 | **Departments** | Department name, department head, phone number, office location | Office picked from Building A–D |
 | **Instructors** | First name, last name, email | |
-| **Schedules** | Day of week, time slot | Monday–Friday; time chosen with a time picker |
+| **Schedules** | Day of week, time slot | Monday–Friday; time typed, or picked from a list |
 
 Every form works the same way:
 
@@ -49,6 +49,7 @@ Every form works the same way:
 - **New** opens a dialog with the fields blank → **Save** adds the record
 - **Update**, or a **double-click** on a row, opens the same dialog on that record
 - **Cancel**, Esc, or closing the dialog discards the edit and changes nothing
+- A mistake is explained right under the field it is in, and what you typed stays
 - **Delete** asks first, and says what is in the way when something still points at the record
 - **Activity log** shows every save and delete, newest first
 
@@ -57,7 +58,7 @@ Every form works the same way:
 | Category | Details |
 | --- | --- |
 | Language | Visual Basic .NET |
-| UI | Windows Forms |
+| UI | Windows Forms, with [Sash.UI](https://github.com/nncast/sash/tree/main/ui) fields and buttons |
 | Framework | .NET Framework 4.8.1 |
 | Database | SQLite (one file, no server) by default, or MySQL / MariaDB |
 | Driver | System.Data.SQLite, MySql.Data |
@@ -73,6 +74,7 @@ simpleCRUD/
   simpleCRUD.sln            Visual Studio solution
   lib/System.Data.SQLite.dll  SQLite driver used by the project
   lib/MySql.Data.dll        MySQL driver, used only when MySQL is chosen
+  lib/Sash.UI.dll           Themed fields and buttons
   lib/x86, lib/x64          Native SQLite engine, picked automatically at run time
   simpleCRUD/
     App.config              Which database to use, and the connection string for each
@@ -160,6 +162,7 @@ mysql -u root -p dbstudent < database/dbstudent.mysql.sql
 | .NET Framework 4.8.1 or later | [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net481) |
 | SQLite driver (`System.Data.SQLite.dll`) | Included in `lib/` (from [system.data.sqlite.org](https://system.data.sqlite.org/)) |
 | MySQL driver (`MySql.Data.dll`) | Included in `lib/` (from [Connector/NET](https://dev.mysql.com/downloads/connector/net/)) |
+| Sash.UI (`Sash.UI.dll`) | Included in `lib/` (from [Sash](https://github.com/nncast/sash/releases)) |
 
 No database server is required unless you choose MySQL.
 
