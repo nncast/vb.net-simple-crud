@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one classroom.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -41,11 +43,11 @@ Public Class DlgClassroom
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Ui.AllFilled(cmbbldgname, txtroomnum, txtcapacity, txtequipment) Then Return False
+        If Not SashField.AllFilled(cmbbldgname, txtroomnum, txtcapacity, txtequipment) Then Return False
 
         Dim capacity As Integer
         If Not Integer.TryParse(txtcapacity.Text.Trim, capacity) OrElse capacity <= 0 Then
-            Return Ui.Refuse(txtcapacity, "Enter a whole number above zero.")
+            Return txtcapacity.Refuse("Enter a whole number above zero")
         End If
 
         Return True

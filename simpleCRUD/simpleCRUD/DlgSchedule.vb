@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one schedule.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -49,15 +51,7 @@ Public Class DlgSchedule
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Ui.AllFilled(cmbcourse, cmbinstructor, cmbclassroom, cmbdayofweek, dtptimeslot) Then Return False
-
-        ' The field says itself what is wrong with a time it cannot read.
-        If Not dtptimeslot.IsValid Then
-            dtptimeslot.Focus()
-            Return False
-        End If
-
-        Return True
+        Return SashField.AllFilled(cmbcourse, cmbinstructor, cmbclassroom, cmbdayofweek, dtptimeslot)
     End Function
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click

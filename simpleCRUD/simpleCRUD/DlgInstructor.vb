@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one instructor.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -44,7 +46,7 @@ Public Class DlgInstructor
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        Return Ui.AllFilled(txtfname, txtlname, txtemail, cmbdept)
+        Return SashField.AllFilled(txtfname, txtlname, txtemail, cmbdept)
     End Function
 
     Private Sub btnsave_Click(sender As Object, e As EventArgs) Handles btnsave.Click

@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one department.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -41,8 +43,8 @@ Public Class DlgDepartment
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Ui.AllFilled(txtdeptname, txtdepthead, txtphonenum, cmbofficelocation) Then Return False
-        If PhoneNumber() = "" Then Return Ui.Refuse(txtphonenum, "Enter 7 digits, like 123-4567.")
+        If Not SashField.AllFilled(txtdeptname, txtdepthead, txtphonenum, cmbofficelocation) Then Return False
+        If PhoneNumber() = "" Then Return txtphonenum.Refuse("Enter 7 digits, like 123-4567")
 
         Return True
     End Function

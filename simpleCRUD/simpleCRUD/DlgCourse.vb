@@ -1,3 +1,5 @@
+Imports Sash.UI.Controls
+
 ' Add or edit one course.
 '
 ' The caller sets RecordID -- 0 to add, an id to edit -- and reads the
@@ -46,10 +48,10 @@ Public Class DlgCourse
 
     ' Only what this form can see. Everything else is RecordsLogic's to refuse.
     Private Function validfields() As Boolean
-        If Not Ui.AllFilled(txtcoursename, cmbdept, cmbcoursetype) Then Return False
+        If Not SashField.AllFilled(txtcoursename, cmbdept, cmbcoursetype) Then Return False
 
         If numcredits.Value <= 0 Then
-            Return Ui.Refuse(numcredits, "Credits must be above zero.")
+            Return numcredits.Refuse("Credits must be above zero")
         End If
 
         Return True
